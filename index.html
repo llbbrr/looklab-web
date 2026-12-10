@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151917">
+  <meta name="description" content="参考一张照片的色调，为自己的照片调出胶片质感。浏览器内处理，支持图片、LUT 和完整预设导出。">
+  <title>looklab · 胶片色调实验室</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <style>@charset "UTF-8";
+:root{color-scheme:dark;--bg:#151917;--panel:#1c211e;--panel-raised:#222823;--ink:#eeeae0;--muted:#a3ada2;--dim:#718071;--line:#343e34;--accent:#dca778;--accent-light:#efc19a;--accent-ink:#241c15;--radius:16px;--sans:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;--mono:ui-monospace,"Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button,a,label,input,select{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.4}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent-light);outline-offset:4px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}button svg,label svg{width:19px;height:19px;flex-shrink:0}button{color:inherit}.site-shell{max-width:1536px;margin:auto;padding:0 44px}.site-header{height:92px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:12px}.brand-symbol{width:30px;height:30px;color:var(--accent)}.brand-word{font-size:28px;letter-spacing:-1.4px;font-weight:750;line-height:1}.brand-dot{color:var(--accent)}.brand-description{font-size:12px;color:var(--muted);letter-spacing:1.5px;border-left:1px solid var(--line);padding-left:17px;margin-left:7px}.header-actions{display:flex;align-items:center;gap:16px}.local-badge{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font-size:12px}.local-badge i,.status-dot{width:6px;height:6px;background:#a6bf96;border-radius:50%;display:inline-block;flex-shrink:0}.intro{padding:38px 0 30px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}.eyebrow{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:10px;letter-spacing:2.1px;font-family:var(--mono);margin-bottom:11px}.eyebrow span{width:21px;height:1px;background:var(--accent)}h1{font-size:34px;line-height:1.5;font-weight:600;letter-spacing:.3px}h1 span{font-weight:400;color:#c2cbbd}.intro-copy{color:var(--muted);font-size:13px;margin-top:7px}.button{border:1px solid transparent;min-height:44px;padding:10px 17px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:12px;font-weight:600;line-height:1.4;transition:background .16s,border-color .16s,transform .16s;white-space:nowrap;text-align:center}.button:hover{transform:translateY(-1px)}.button:active{transform:translateY(0)}.button-outline{background:transparent;border-color:var(--line);color:var(--ink)}.button-outline:hover{background:#293129;border-color:#5b6957}.button-primary{background:var(--accent);color:var(--accent-ink)}.button-primary:hover{background:var(--accent-light)}.button-quiet{background:transparent;color:var(--muted);padding-left:12px;padding-right:12px}.button-quiet:hover{background:var(--panel-raised);color:var(--ink)}.button-small{min-height:36px;padding:7px 12px;font-size:11px}.demo-button{margin-bottom:4px;gap:8px;font-weight:400}.demo-button>span{margin-left:8px;font-size:17px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 342px;gap:24px;align-items:start}.preview-column,.controls-column{min-width:0}.preview-card,.export-card,.control-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}.preview-heading{padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}.preview-heading>div:first-child,.export-heading>div,.card-heading>div{display:flex;align-items:center;gap:9px}.section-index{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:1px;margin-right:2px}h2{font-size:14px;font-weight:500;letter-spacing:.4px}.preview-tools{display:flex;align-items:center;gap:6px}.icon-button{font-family:var(--sans);font-size:22px;display:grid;place-content:center;width:36px;height:36px;border:0;background:transparent;border-radius:7px;color:var(--muted);line-height:1}.icon-button:hover:not(:disabled){background:var(--panel-raised);color:var(--ink)}.preview-tools .button{margin-left:6px}.preview-stage{position:relative;aspect-ratio:3/2;background:#0c100e;overflow:hidden;isolation:isolate}.preview-stage canvas{display:block;width:100%;height:100%;object-fit:contain}.image-labels{position:absolute;inset:16px 17px auto;display:flex;justify-content:space-between;pointer-events:none}.image-labels span{background:#111812a6;backdrop-filter:blur(10px);padding:4px 10px;border:1px solid #cad8c221;border-radius:5px;color:#f0eee5;font-size:10px;letter-spacing:.7px}.preview-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at 50% 45%,#283028,#131a15);color:var(--muted);text-align:center;padding:28px}.preview-empty svg{width:48px;color:var(--dim);margin-bottom:16px}.preview-empty p{color:var(--ink);font-size:18px;margin-bottom:5px}.preview-empty span{font-size:12px}.busy-indicator{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#182119dc;backdrop-filter:blur(10px);padding:8px 14px;border:1px solid #8fa37f40;border-radius:30px;display:flex;align-items:center;gap:8px;font-size:11px}.spinner{width:12px;height:12px;border:1.5px solid #718071;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.compare-control{display:flex;align-items:center;gap:16px;padding:9px 20px 1px;color:var(--muted);font-size:10px;letter-spacing:.5px}.compare-control input{flex:1;min-width:0}.preview-meta{padding:1px 20px 12px;display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:10px;color:var(--dim);min-height:36px}.preview-meta .text-button{margin-left:auto}.text-button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:8px 0;min-height:34px;line-height:1.5}.text-button:hover{color:var(--accent)}.status-bar{display:flex;align-items:flex-start;gap:9px;color:var(--muted);padding:15px 3px 22px;font-size:11px;min-height:52px}.status-bar .status-dot{margin-top:6px;width:5px;height:5px}.export-card{padding:21px 22px}.export-heading{display:flex;justify-content:space-between;align-items:center;gap:18px}.export-heading p{font-size:11px;color:var(--dim)}.export-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 17px}.export-options label,.field-label{font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:7px;letter-spacing:.3px}select,input[type=text]{width:100%;min-width:0;background:#171d18;border:1px solid var(--line);border-radius:7px;color:var(--ink);padding:10px 11px;font-size:12px;min-height:44px;line-height:1.5}select{cursor:pointer;padding-right:24px}.export-buttons{display:flex;gap:10px}.export-buttons .button-primary{flex:1}.export-buttons .button-outline{flex:.9}.file-label{font-family:var(--mono);font-size:10px;color:var(--dim);font-weight:400}.helper-text{color:var(--dim);font-size:10px;line-height:1.8}.export-helper{margin-top:11px}.export-panel{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}.export-panel>div{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted)}progress{width:100%;height:5px;accent-color:var(--accent);border:0;border-radius:9px;overflow:hidden;background:#121814}progress::-webkit-progress-bar{background:#121814}progress::-webkit-progress-value{background:var(--accent)}.diagnostics{margin-top:17px;border:1px solid var(--line);border-radius:10px;color:var(--dim);font-size:11px}.diagnostics summary{padding:13px 18px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;list-style:none}.diagnostics summary::-webkit-details-marker{display:none}.diagnostics[open] summary span{transform:rotate(45deg)}.diagnostic-content{padding:0 18px 17px;font-size:11px;color:var(--muted);line-height:1.9;overflow-wrap:anywhere}.diagnostic-content dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.diagnostic-content dd{margin:0;color:var(--accent);font-family:var(--mono)}.controls-column{display:flex;flex-direction:column;gap:17px}.control-card{padding:20px}.card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.micro-label{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:1.7px}.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.preset-grid button{position:relative;min-width:0;min-height:66px;border:1px solid var(--line);border-radius:8px;background:#242d25;color:#d5decd;text-align:left;padding:11px 12px;font-size:11px;display:flex;flex-direction:column;justify-content:center;gap:3px;transition:all .2s;overflow:hidden}.preset-grid button::before{content:"";position:absolute;right:0;bottom:0;width:60%;height:100%;background:linear-gradient(130deg,transparent,#9d9b6233);pointer-events:none}.preset-grid button:nth-child(2){background:#2b2824}.preset-grid button:nth-child(2)::before{background:linear-gradient(130deg,transparent,#be785638)}.preset-grid button:nth-child(3){background:#202a2d}.preset-grid button:nth-child(3)::before{background:linear-gradient(130deg,transparent,#679a9930)}.preset-grid button:nth-child(4){background:#292928}.preset-grid button:nth-child(4)::before{background:linear-gradient(130deg,transparent,#d1d1b423)}.preset-grid button:hover{border-color:#79836a}.preset-grid button.active,.preset-grid button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px #dca77825;color:var(--accent-light)}.preset-grid button.active::after,.preset-grid button[aria-pressed=true]::after{content:"✓";position:absolute;top:7px;right:9px;font-size:10px;color:var(--accent)}.preset-grid button span,.preset-grid button small{font-size:9px;color:var(--muted);font-weight:400;letter-spacing:.5px}.preset-grid button strong{font-size:11px;font-weight:500}.reference-section{border-top:1px solid var(--line);margin-top:19px;padding-top:17px}.reference-title{display:flex;align-items:center;gap:9px;margin-bottom:11px}.reference-title h3{font-size:11px;font-weight:500}.reference-title>span{font-size:9px;color:var(--dim)}.reference-upload{display:flex;gap:10px;align-items:center;border:1px dashed #465143;border-radius:8px;padding:13px 11px;min-height:65px;cursor:pointer;transition:background .2s,border-color .2s}.reference-upload:hover{background:var(--panel-raised);border-color:var(--accent)}.reference-upload>svg{width:24px;height:24px;color:var(--muted)}.reference-upload>span{display:flex;flex-direction:column;gap:3px}.reference-upload strong{font-size:11px;font-weight:500}.reference-upload small{font-size:9px;color:var(--dim)}.reference-upload b{margin-left:auto;color:var(--accent);font-size:17px;font-weight:400}.ref-thumbnails{display:flex;gap:6px;flex-wrap:wrap}.ref-thumbnails:empty{display:none}.ref-thumbnails:not(:empty){margin-top:11px}.ref-thumbnails img{width:44px;height:44px;object-fit:cover;border-radius:5px;border:1px solid var(--line)}#ref-summary{margin-top:10px}.adjustment-card .card-heading{margin-bottom:9px}.parameter-list{display:flex;flex-direction:column;gap:2px}.param-control{display:block;min-width:0}.param-label{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#bec7b8;line-height:1.5;padding-top:5px}.param-label output{font-family:var(--mono);font-size:10px;color:var(--accent);font-variant-numeric:tabular-nums}input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:34px;background:transparent;cursor:pointer;margin:0;display:block;touch-action:pan-y}input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:4px;background:#46513f}input[type=range]::-moz-range-track{height:3px;border-radius:4px;background:#46513f}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:12px;width:12px;margin-top:-4.5px;border-radius:50%;border:2px solid var(--accent);background:#1c211e;box-shadow:0 0 0 4px #15191730;transition:box-shadow .1s}input[type=range]::-moz-range-thumb{height:9px;width:9px;border-radius:50%;border:2px solid var(--accent);background:#1c211e}input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px #dca77819}.compare-control input[type=range]::-webkit-slider-thumb{background:var(--accent);width:10px;height:10px;margin-top:-3.5px}.toggle-control{position:relative;display:flex;align-items:center;gap:9px;font-size:10px;color:var(--muted);cursor:pointer;min-height:44px;margin-top:1px}.toggle-control input{position:absolute;opacity:0;width:32px;height:32px;left:0}.toggle-track{position:relative;display:block;width:29px;height:16px;background:#3e493a;border-radius:20px;flex-shrink:0;border:1px solid #52624a;transition:all .2s}.toggle-track::after{content:"";width:10px;height:10px;background:#99a68f;border-radius:50%;position:absolute;top:2px;left:2px;transition:all .2s}.toggle-control input:checked+.toggle-track{background:#bc8b60;border-color:#dca778}.toggle-control input:checked+.toggle-track::after{left:15px;background:#fff0d7}.toggle-control input:focus-visible+.toggle-track{outline:2px solid var(--accent-light);outline-offset:4px}.parameter-divider{display:flex;align-items:center;gap:9px;margin:7px 0 8px;color:var(--dim);font-size:9px;letter-spacing:1px}.parameter-divider::after{content:"";height:1px;flex:1;background:var(--line)}.saved-style-card .card-heading{margin-bottom:13px}.preset-file-actions{display:flex;gap:7px;margin:12px 0 9px}.preset-file-actions .button{font-size:10px;padding-left:11px;padding-right:11px;flex:1;min-height:40px}.site-footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:35px 0 30px;margin-top:30px;border-top:1px solid var(--line);color:var(--dim);font-size:10px}.site-footer>span:first-child{font-size:16px;font-weight:600;color:var(--muted)}.footer-caption{font-size:10px;font-weight:400;color:var(--dim);margin-left:16px}.noscript{position:fixed;inset:auto 10px 10px;padding:16px;border-radius:8px;background:#ad643d;color:#fff;text-align:center;z-index:100}
+@media(min-width:1600px){.site-shell{padding:0 55px}.workspace{grid-template-columns:minmax(0,1fr) 360px;gap:28px}.intro{padding-top:45px;padding-bottom:34px}h1{font-size:38px}}
+@media(max-width:1100px){.site-shell{padding:0 25px}.workspace{grid-template-columns:minmax(0,1fr) 310px;gap:18px}.control-card{padding:17px}.intro{padding-top:30px}h1{font-size:29px}.brand-description{display:none}.export-heading{display:block}.export-heading p{margin-top:7px;margin-left:28px}.export-card{padding:19px}.preview-heading{padding:13px 15px}.preview-tools{gap:2px}.preview-tools .button{padding:7px 9px}.export-buttons{flex-wrap:wrap}.export-buttons .button{flex-basis:100%}.export-options{gap:10px}.export-options select{font-size:11px;padding-left:8px}.preview-meta{gap:7px;font-size:9px;padding-left:15px;padding-right:15px}.preview-meta .text-button{font-size:10px}}
+@media(max-width:800px){.site-shell{padding:0 20px}.site-header{height:75px}.brand-word{font-size:26px}.brand-symbol{width:27px;height:27px}.local-badge{font-size:10px}.workspace{grid-template-columns:minmax(0,1fr);gap:20px}.preview-column{display:contents}.preview-card{order:0}.status-bar{order:1;padding:0 3px;min-height:0;margin-top:-8px}.controls-column{order:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:17px}.style-card{grid-column:1}.adjustment-card{grid-column:2;grid-row:1/span 2}.saved-style-card{grid-column:1}.export-card{order:3}.diagnostics{order:4;margin-top:0}.export-heading{display:flex}.export-heading p{margin:0}.export-buttons{flex-wrap:nowrap}.export-buttons .button{flex-basis:auto}.preview-stage{aspect-ratio:3/2}.export-options select{font-size:12px}.intro{padding:28px 0 24px;gap:16px}.intro-copy{max-width:450px}.site-footer{margin-top:27px;padding:25px 0}.preview-meta{font-size:10px}.preview-tools .icon-button{width:38px;height:38px}.button-small{min-height:40px}.param-control input[type=range]{height:37px}.export-options{margin-top:19px;margin-bottom:16px}}
+@media(max-width:560px){.site-shell{padding:0 14px}.site-header{height:67px;gap:10px}.brand{gap:8px}.brand-symbol{width:24px;height:24px}.brand-word{font-size:25px}.local-badge{font-size:9px;gap:5px}.local-badge i{width:5px;height:5px}.header-actions{gap:5px}.header-actions .button{font-size:9px;min-height:36px;padding:7px}.intro{display:block;padding:26px 3px 23px}.eyebrow{font-size:8px;letter-spacing:1.5px;margin-bottom:10px;gap:8px}h1{font-size:27px;line-height:1.45;letter-spacing:0}h1 span{display:inline}.intro-copy{font-size:11px;line-height:1.9;margin-top:10px;max-width:310px}.demo-button{margin-top:17px;margin-bottom:0;min-height:40px;font-size:11px;padding:9px 13px}.demo-button svg{width:16px;height:16px}.workspace{gap:17px}.preview-heading{padding:11px 12px;gap:8px}.preview-heading h2{font-size:12px}.section-index{font-size:9px}.preview-heading>div:first-child{gap:6px}.preview-tools{gap:0}.preview-tools .icon-button{width:34px;height:40px;font-size:23px}.preview-tools .button{font-size:10px;padding:8px;min-height:40px;margin-left:5px}.preview-tools .button svg{width:15px;height:15px}.preview-card,.export-card,.control-card{border-radius:12px}.image-labels{inset:10px 10px auto}.image-labels span{font-size:9px;padding:3px 7px}.compare-control{padding:5px 13px 0;gap:10px;font-size:9px}.compare-control input{height:35px}.preview-meta{padding:0 12px 9px;font-size:9px;gap:7px;flex-wrap:wrap;line-height:1.5;min-height:35px}.preview-meta .text-button{font-size:9px;padding:6px 0;min-height:30px}.status-bar{font-size:10px;margin-top:-6px;padding:0 3px}.controls-column{display:flex;gap:14px}.control-card{padding:18px}.card-heading{margin-bottom:14px}.card-heading h2{font-size:13px}.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.preset-grid button{min-height:72px;padding:13px;font-size:12px}.preset-grid button strong{font-size:12px}.preset-grid button small,.preset-grid button span{font-size:10px}.reference-section{margin-top:17px;padding-top:16px}.reference-title h3{font-size:12px}.reference-upload{min-height:70px}.reference-upload strong{font-size:12px}.reference-upload small{font-size:10px}.helper-text{font-size:10px}.param-label{font-size:12px;padding-top:8px}.param-label output{font-size:11px}.param-control input[type=range]{height:40px}input[type=range]::-webkit-slider-thumb{height:15px;width:15px;margin-top:-6px}input[type=range]::-moz-range-thumb{height:12px;width:12px}.toggle-control{font-size:11px;min-height:46px}.parameter-divider{font-size:10px;margin-top:9px}.parameter-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:21px;row-gap:1px}.toggle-control,.parameter-divider{grid-column:1/-1}.parameter-divider{margin-bottom:2px}.param-control:has(#param-cast){grid-column:1/-1}.adjustment-card .card-heading{margin-bottom:8px}.saved-style-card .field-label{font-size:11px}.preset-file-actions .button{font-size:11px;min-height:44px}.export-card{padding:18px}.export-heading{display:block}.export-heading h2{font-size:13px}.export-heading p{font-size:10px;margin-top:6px;margin-left:25px}.export-options{grid-template-columns:1fr;gap:11px;margin:18px 0}.export-options label{font-size:11px;gap:6px}.export-options select{font-size:12px}.export-buttons{flex-direction:column;gap:9px}.export-buttons .button{min-height:46px;font-size:12px}.export-helper{font-size:10px;margin-top:13px}.diagnostics{font-size:10px}.site-footer{display:block;text-align:center;margin-top:25px;padding:23px 0 28px;font-size:9px}.site-footer>span{display:block}.site-footer>span:first-child{font-size:17px;margin-bottom:8px}.footer-caption{display:block;margin:4px 0 0;font-size:9px}.busy-indicator{font-size:10px;padding:7px 11px}.micro-label{font-size:8px}.ref-thumbnails img{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+.controls-column{width:100%}.preview-stage{touch-action:pan-y}.preview-stage::after{content:"";position:absolute;top:0;bottom:0;left:var(--split,50%);width:1px;background:#fff9;pointer-events:none}.is-error{color:#ffc39b}.is-dragging{outline:2px dashed var(--accent);outline-offset:-4px}#download-result{margin-top:12px}label.button,label.reference-upload{cursor:pointer}
+</style>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="looklab 首页">
+        <svg class="brand-symbol" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 4h22v24H5z" stroke="currentColor" stroke-width="1.5"/><path d="M10 4v24M22 4v24" stroke="currentColor" stroke-width="1.5"/><path d="M6 9h3m-3 7h3m-3 7h3m14-14h3m-3 7h3m-3 7h3" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="3.5" fill="currentColor"/></svg>
+        <span class="brand-word">looklab<span class="brand-dot">.</span></span>
+        <span class="brand-description">胶片色调实验室</span>
+      </a>
+      <div class="header-actions"><span class="local-badge"><i aria-hidden="true"></i> 照片仅在本机处理</span><button id="install-btn" class="button button-quiet" type="button" hidden>添加到主屏幕</button></div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div><div class="eyebrow"><span></span> YOUR PHOTO, A DIFFERENT FEELING</div><h1 id="page-title">让照片，<span>多一份胶片感。</span></h1><p class="intro-copy">选一个风格开始，或从你的参考图提取色调。每一次调整，都由你掌握。</p></div>
+        <button id="demo-btn" class="button button-outline demo-button" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m8 5 7 5-7 5V5Z" fill="currentColor"/></svg>试用示例<span aria-hidden="true">↗</span></button>
+      </section>
+
+      <div class="workspace">
+        <section class="preview-column" aria-label="照片预览与导出">
+          <div class="preview-card">
+            <div class="preview-heading"><div><span class="section-index">01</span><h2>你的照片</h2></div><div class="preview-tools"><button id="undo-btn" class="icon-button" type="button" aria-label="撤销调整" title="撤销" disabled>↶</button><button id="redo-btn" class="icon-button" type="button" aria-label="重做调整" title="重做" disabled>↷</button><label id="upload-target-btn" class="button button-small button-outline" for="target-input"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m-4 4 4-4 4 4M4 12v5h12v-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>上传照片</label><input id="target-input" type="file" accept="image/jpeg,image/png,image/webp" hidden></div></div>
+            <div id="preview-stage" class="preview-stage">
+              <canvas id="preview-canvas" width="1200" height="800" aria-label="照片调色前后对比"></canvas>
+              <div class="image-labels" aria-hidden="true"><span>原图</span><span>调色后</span></div>
+              <div id="preview-empty" class="preview-empty" hidden><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="8" width="38" height="32" rx="3" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="18" r="4" stroke="currentColor" stroke-width="1.5"/><path d="m7 36 12-12 8 8 7-7 8 9" stroke="currentColor" stroke-width="1.5"/></svg><p>从一张照片开始</p><span>上传照片，或点击“试用示例”</span></div>
+              <div id="busy-indicator" class="busy-indicator" hidden><span class="spinner"></span><span>正在调色</span></div>
+            </div>
+            <div class="compare-control"><span>原图</span><input id="compare-slider" type="range" min="0" max="100" value="50" aria-label="调节原图与结果的对比分割位置"><span>调色后</span></div>
+            <div class="preview-meta"><span id="resolution-label">准备照片中…</span><span id="render-time"></span><button id="clear-target-btn" class="text-button" type="button">恢复示例</button></div>
+          </div>
+
+          <div class="status-bar"><span class="status-dot" aria-hidden="true"></span><span id="status-text" role="status" aria-live="polite">准备好了，选一个喜欢的风格吧。</span></div>
+
+          <section class="export-card" aria-labelledby="export-title">
+            <div class="export-heading"><div><span class="section-index">03</span><h2 id="export-title">带走你的作品</h2></div><p>图片保留完整效果，LUT 方便继续创作。</p></div>
+            <div class="export-options"><label for="export-size">输出尺寸<select id="export-size"><option value="1600">轻巧 · 最长边 1600 px</option><option value="2560" selected>清晰 · 最长边 2560 px</option><option value="4096">精细 · 最长边 4096 px</option></select></label><label for="export-format">图片格式<select id="export-format"><option value="image/jpeg" selected>JPEG · 适合分享</option><option value="image/png">PNG · 无损保存</option></select></label></div>
+            <div class="export-buttons"><button id="export-image-btn" class="button button-primary" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 14v3h12v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>保存调色照片</button><button id="export-cube-btn" class="button button-outline" type="button">导出颜色 LUT <span class="file-label">.cube</span></button></div>
+            <p class="helper-text export-helper">LUT 保存当前颜色与影调；颗粒和光晕请用图片或完整预设保存。</p>
+            <div id="export-panel" class="export-panel" hidden><div><span id="export-status" role="status">正在准备导出…</span><button id="cancel-export-btn" class="text-button" type="button" hidden>取消</button></div><progress id="export-progress" max="100" value="0" aria-label="导出进度"></progress></div>
+          </section>
+
+          <details id="diagnostics" class="diagnostics"><summary>查看参考图分析 <span aria-hidden="true">＋</span></summary><div id="diag-content" class="diagnostic-content">上传参考图后，可在这里查看色调和纹理分析。</div></details>
+        </section>
+
+        <aside class="controls-column" aria-label="风格与调色参数">
+          <section class="control-card style-card" aria-labelledby="style-title">
+            <div class="card-heading"><div><span class="section-index">02</span><h2 id="style-title">找到你的色调</h2></div><span class="micro-label">STYLE</span></div>
+            <div id="builtin-presets" class="preset-grid" aria-label="内置风格"></div>
+            <div class="reference-section"><div class="reference-title"><h3>用自己的参考图</h3><span>可选</span></div><label class="reference-upload" for="ref-input"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="9" r="1.5" fill="currentColor"/></svg><span><strong>选择参考图</strong><small>最多 5 张 · JPEG / PNG / WebP</small></span><b aria-hidden="true">＋</b></label><input id="ref-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><div id="ref-thumbnails" class="ref-thumbnails"></div><p id="ref-summary" class="helper-text">多张相近风格的参考图，可以减少单张画面内容带来的偏色。</p></div>
+          </section>
+
+          <section class="control-card adjustment-card" aria-labelledby="adjustment-title">
+            <div class="card-heading"><h2 id="adjustment-title">细调一下</h2><button id="reset-btn" class="text-button" type="button">重置参数</button></div>
+            <div class="parameter-list">
+              <label class="param-control" for="param-color"><span class="param-label">风格强度<output id="value-color" for="param-color">1.00</output></span><input id="param-color" data-param="color" type="range" min="0" max="2" step="0.01" value="1"></label>
+              <label class="param-control" for="param-tone"><span class="param-label">影调<output id="value-tone" for="param-tone">1.00</output></span><input id="param-tone" data-param="tone" type="range" min="0" max="2" step="0.01" value="1"></label>
+              <label class="param-control" for="param-exposure"><span class="param-label">曝光<output id="value-exposure" for="param-exposure">0.00</output></span><input id="param-exposure" data-param="exposure" type="range" min="-2" max="2" step="0.01" value="0"></label>
+              <label class="param-control" for="param-chroma"><span class="param-label">参考色彩<output id="value-chroma" for="param-chroma">0.65</output></span><input id="param-chroma" data-param="chroma" type="range" min="0" max="1" step="0.01" value="0.65"></label>
+              <label class="param-control" for="param-cast"><span class="param-label">暗部与亮部染色<output id="value-cast" for="param-cast">0.65</output></span><input id="param-cast" data-param="cast" type="range" min="0" max="1" step="0.01" value="0.65"></label>
+              <label class="toggle-control" for="reach-only"><input id="reach-only" type="checkbox"><span class="toggle-track" aria-hidden="true"></span><span>只借鉴明暗，保留原有色彩</span></label>
+              <div class="parameter-divider"><span>胶片质感</span></div>
+              <label class="param-control" for="param-grain"><span class="param-label">颗粒<output id="value-grain" for="param-grain">0.40</output></span><input id="param-grain" data-param="grain" type="range" min="0" max="2" step="0.01" value="0.4"></label>
+              <label class="param-control" for="param-halation"><span class="param-label">高光光晕<output id="value-halation" for="param-halation">0.40</output></span><input id="param-halation" data-param="halation" type="range" min="0" max="2" step="0.01" value="0.4"></label>
+            </div>
+          </section>
+
+          <section class="control-card saved-style-card" aria-labelledby="saved-style-title"><div class="card-heading"><h2 id="saved-style-title">把风格留下来</h2><span class="micro-label">PRESET</span></div><label class="field-label" for="preset-name">风格名称<input id="preset-name" type="text" value="我的胶片风格" maxlength="64" autocomplete="off" placeholder="为这次调色起个名字"></label><div class="preset-file-actions"><button id="save-preset-btn" class="button button-outline" type="button">保存完整预设</button><button id="load-preset-btn" class="button button-quiet" type="button">载入预设 ↗</button><input id="preset-input" type="file" accept=".json,application/json" hidden></div><p class="helper-text">保存颜色、颗粒、光晕和当前参数，下次换一张照片继续用。</p></section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer"><span>looklab<span class="brand-dot">.</span><span class="footer-caption">每张照片，都有自己的情绪。</span></span><span>无需登录 · 照片不上传 · 手机与电脑均可使用</span></footer>
+  </div>
+  <noscript><div class="noscript">请在浏览器中启用 JavaScript，才能使用照片调色功能。</div></noscript>
+  <script>window.__LOOKLAB_WORKER_SOURCE__ = "\n(() => { const __modules = Object.create(null);\n__modules[\"look.js\"] = (() => {\n// looklab/look.js\n// Reference analysis and LUT baking for the looklab prototype.\n//\n// The analysis heuristics are our own. The film-physics equations implemented\n// elsewhere follow the published method in:\n//   Y. Mu, \"Deep Analog: Open-Set Film Emulation with Reference-Conditioned\n//   3D LUTs\", arXiv:2608.14702 (2026).\n// No code from that project is copied.\n\nconst LR = 0.2126;\nconst LG = 0.7152;\nconst LB = 0.0722;\nconst BINS = 256;\n\nconst clamp = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);\n\nfunction binOf(v) {\n  const b = Math.floor(v * BINS);\n  return b < 0 ? 0 : b > BINS - 1 ? BINS - 1 : b;\n}\n\nfunction quantileOf(hist, total, q) {\n  if (total <= 0) return 0;\n  const target = q * total;\n  let acc = 0;\n  for (let i = 0; i < BINS; i++) {\n    acc += hist[i];\n    if (acc >= target) return (i + 0.5) / BINS;\n  }\n  return (BINS - 0.5) / BINS;\n}\n\nfunction smoothMonotone(arr) {\n  const n = arr.length;\n  const tmp = new Float32Array(n);\n  const k = [1, 2, 3, 2, 1];\n  for (let i = 0; i < n; i++) {\n    let acc = 0;\n    let wsum = 0;\n    for (let j = -2; j <= 2; j++) {\n      const idx = clamp(i + j, 0, n - 1);\n      acc += arr[idx] * k[j + 2];\n      wsum += k[j + 2];\n    }\n    tmp[i] = acc / wsum;\n  }\n  for (let i = 1; i < n; i++) {\n    if (tmp[i] < tmp[i - 1]) tmp[i] = tmp[i - 1];\n  }\n  return tmp;\n}\n\nfunction inverseCdf(cdf, offset) {\n  const inv = new Float32Array(BINS);\n  for (let i = 0; i < BINS; i++) {\n    const t = i / (BINS - 1);\n    if (t <= 0) {\n      inv[i] = 0;\n      continue;\n    }\n    let lo = 0;\n    let hi = BINS - 1;\n    while (lo < hi) {\n      const mid = (lo + hi) >> 1;\n      if (cdf[offset + mid] < t) lo = mid + 1;\n      else hi = mid;\n    }\n    const j = lo;\n    const c1 = cdf[offset + j];\n    const c0 = j > 0 ? cdf[offset + j - 1] : 0;\n    const v1 = (j + 0.5) / BINS;\n    const v0 = j > 0 ? (j - 0.5) / BINS : 0;\n    inv[i] = c1 > c0 ? v0 + ((t - c0) / (c1 - c0)) * (v1 - v0) : v1;\n  }\n  inv[BINS - 1] = 1;\n  return smoothMonotone(inv);\n}\n\n/**\n * Measure a reference image: per-channel CDF, tonal endpoints, chroma casts,\n * and rough grain / halation estimates.\n * @param {{width:number,height:number,data:Float32Array}} img\n * @param {{reach?:boolean}} opts reach=true measures only luminance and\n *   returns a neutral look (no chroma transfer, no grain, no halation). Call\n *   analyzeReference(img) again with reach=false to recover the full look.\n * @returns {object} RefStats\n */\nfunction analyzeReference(img, opts = {}) {\n  const reach = Boolean(opts.reach);\n  const { width: w, height: h, data } = img;\n  if (!w || !h || !data || data.length !== w * h * 3) {\n    throw new Error('look: invalid image');\n  }\n  const n = w * h;\n\n  const hR = new Float32Array(BINS);\n  const hG = new Float32Array(BINS);\n  const hB = new Float32Array(BINS);\n  const hL = new Float32Array(BINS);\n  const lum = new Float32Array(n);\n\n  let sr = 0;\n  let sg = 0;\n  let sb = 0;\n  let qr = 0;\n  let qg = 0;\n  let qb = 0;\n\n  for (let p = 0, i = 0; p < n; p++, i += 3) {\n    const r = data[i];\n    const g = data[i + 1];\n    const b = data[i + 2];\n    hR[binOf(r)]++;\n    hG[binOf(g)]++;\n    hB[binOf(b)]++;\n    const L = LR * r + LG * g + LB * b;\n    lum[p] = L;\n    hL[binOf(L)]++;\n    sr += r;\n    sg += g;\n    sb += b;\n    qr += r * r;\n    qg += g * g;\n    qb += b * b;\n  }\n\n  const cdf = new Float32Array(4 * BINS);\n  let acc = 0;\n  for (let i = 0; i < BINS; i++) {\n    acc += hR[i];\n    cdf[i] = acc / n;\n  }\n  acc = 0;\n  for (let i = 0; i < BINS; i++) {\n    acc += hG[i];\n    cdf[BINS + i] = acc / n;\n  }\n  acc = 0;\n  for (let i = 0; i < BINS; i++) {\n    acc += hB[i];\n    cdf[2 * BINS + i] = acc / n;\n  }\n  acc = 0;\n  for (let i = 0; i < BINS; i++) {\n    acc += hL[i];\n    cdf[3 * BINS + i] = acc / n;\n  }\n\n  const blackPoint = quantileOf(hL, n, 0.02);\n  const whitePoint = quantileOf(hL, n, 0.98);\n  const loT = quantileOf(hL, n, 0.15);\n  const hiT = quantileOf(hL, n, 0.85);\n\n  let loR = 0;\n  let loG = 0;\n  let loB = 0;\n  let nLo = 0;\n  let hiR = 0;\n  let hiG = 0;\n  let hiB = 0;\n  let nHi = 0;\n  let nHot = 0;\n\n  for (let p = 0, i = 0; p < n; p++, i += 3) {\n    const L = lum[p];\n    if (L <= loT) {\n      loR += data[i];\n      loG += data[i + 1];\n      loB += data[i + 2];\n      nLo++;\n    }\n    if (L >= hiT) {\n      hiR += data[i];\n      hiG += data[i + 1];\n      hiB += data[i + 2];\n      nHi++;\n    }\n    if (L > 0.92) nHot++;\n  }\n\n  const dLo = nLo || 1;\n  const dHi = nHi || 1;\n  const loMeanAll = (loR + loG + loB) / (3 * dLo);\n  const hiMeanAll = (hiR + hiG + hiB) / (3 * dHi);\n  const shadowCast = [loR / dLo - loMeanAll, loG / dLo - loMeanAll, loB / dLo - loMeanAll];\n  const highlightCast = [hiR / dHi - hiMeanAll, hiG / dHi - hiMeanAll, hiB / dHi - hiMeanAll];\n\n  // Estimate only in relatively flat, non-clipped 8x8 patches. Strong edges\n  // and textured patches are rejected; the lower quartile reduces residual\n  // scene detail. This remains a heuristic, not recovery of physical grain.\n  const patchNoise = [];\n  const step = Math.max(8, Math.ceil(Math.sqrt(n / 12000)));\n  for (let y = 1; y + 8 < h; y += step) {\n    for (let x = 1; x + 8 < w; x += step) {\n      let sum = 0, square = 0, residual = 0, edge = 0;\n      for (let dy = 0; dy < 8; dy++) {\n        for (let dx = 0; dx < 8; dx++) {\n          const p = (y + dy) * w + x + dx;\n          const c = lum[p];\n          sum += c;\n          square += c * c;\n          residual += Math.abs(4 * c - lum[p - 1] - lum[p + 1] - lum[p - w] - lum[p + w]);\n          edge += Math.abs(lum[p - 1] - lum[p + 1]) + Math.abs(lum[p - w] - lum[p + w]);\n        }\n      }\n      const mean = sum / 64;\n      const variance = Math.max(0, square / 64 - mean * mean);\n      if (mean > 0.04 && mean < 0.96 && variance < 0.004 && edge / 64 < 0.09) {\n        // E|Laplacian(Gaussian noise)| = sigma * sqrt(20) * sqrt(2/pi).\n        patchNoise.push(residual / 64 / 3.56825);\n      }\n    }\n  }\n  patchNoise.sort((a, b) => a - b);\n  const grainSigma = patchNoise.length\n    ? clamp(patchNoise[Math.floor((patchNoise.length - 1) * 0.25)], 0.002, 0.03)\n    : 0.002;\n\n  const hotFrac = nHot / n;\n  const halThreshold = clamp(quantileOf(hL, n, 0.995) - 0.02, 0.5, 0.95);\n  const halRadius = clamp(3 + 300 * hotFrac, 3, 10);\n  const halIntensity = clamp(0.2 + 1.5 * hotFrac, 0.2, 0.6);\n\n  const mean = [sr / n, sg / n, sb / n];\n  const std = [\n    Math.sqrt(Math.max(0, qr / n - mean[0] * mean[0])),\n    Math.sqrt(Math.max(0, qg / n - mean[1] * mean[1])),\n    Math.sqrt(Math.max(0, qb / n - mean[2] * mean[2])),\n  ];\n\n  return {\n    size: BINS,\n    cdf,\n    blackPoint,\n    whitePoint,\n    shadowCast: reach ? [0, 0, 0] : shadowCast,\n    highlightCast: reach ? [0, 0, 0] : highlightCast,\n    mean,\n    std,\n    grainSigma: reach ? 0 : grainSigma,\n    grainSize: reach ? 1.5 : 1.5,\n    lumA: reach ? -2.0 : -2.0,\n    lumB: reach ? 1.5 : 1.5,\n    lumC: reach ? 0.8 : 0.8,\n    halThreshold: reach ? 0.95 : halThreshold,\n    halRadius: reach ? 0 : halRadius,\n    halIntensity: reach ? 0 : halIntensity,\n    halBias: reach ? [0, 0, 0] : [0.9, 0.35, 0.05],\n    // 1 = the color LUT transfers hue as well as tone. The UI lowers this for\n    // strong-cast references, whose casts otherwise repaint neutral content.\n    roughness: 1,\n  };\n}\n\n/**\n * Bake a reference's tonal transfer into a separable 33^3 LUT.\n * Input value v maps to the reference value at the same quantile.\n * @param {object} stats\n * @param {number} size\n * @returns {{size:number,data:Float32Array}}\n */\nfunction bakeLUT(stats, size = 33, chroma = 1) {\n  const N = size;\n  const lut = new Float32Array(N * N * N * 3);\n  const invR = inverseCdf(stats.cdf, 0);\n  const invG = inverseCdf(stats.cdf, BINS);\n  const invB = inverseCdf(stats.cdf, 2 * BINS);\n  const invY = inverseCdf(stats.cdf, 3 * BINS);\n  const degenerate = Math.max(stats.std[0], stats.std[1], stats.std[2]) < 0.01;\n  const k = Math.max(0, Math.min(1, chroma));\n\n  for (let b = 0; b < N; b++) {\n    const tb = b / (N - 1);\n    const ib = Math.round(tb * (BINS - 1));\n    for (let g = 0; g < N; g++) {\n      const tg = g / (N - 1);\n      const ig = Math.round(tg * (BINS - 1));\n      for (let r = 0; r < N; r++) {\n        const tr = r / (N - 1);\n        const ir = Math.round(tr * (BINS - 1));\n        const idx = ((b * N + g) * N + r) * 3;\n        if (degenerate) {\n          lut[idx] = tr;\n          lut[idx + 1] = tg;\n          lut[idx + 2] = tb;\n        } else {\n          // Blend each channel's inverse curve toward the luminance curve.\n          // When the blend lands on luminance only, do not take the channel's\n          // absolute curve value: that is a white-balance shift (a warm\n          // reference turns a blue sky brown). Instead keep this grid point's\n          // own hue and scale it to the new luminance, so a low chroma setting\n          // rewrites tone while preserving the content's own colors.\n          const yr = invY[ir];\n          const yg = invY[ig];\n          const yb = invY[ib];\n          const cR = invR[ir];\n          const cG = invG[ig];\n          const cB = invB[ib];\n          if (k >= 1) {\n            lut[idx] = cR;\n            lut[idx + 1] = cG;\n            lut[idx + 2] = cB;\n          } else {\n            const yNew = LR * yr + LG * yg + LB * yb;\n            const yOld = LR * tr + LG * tg + LB * tb;\n            const g0 = yOld > 1e-6 ? yNew / yOld : 1;\n            const lr = clamp(tr * g0, 0, 1);\n            const lg = clamp(tg * g0, 0, 1);\n            const lb = clamp(tb * g0, 0, 1);\n            lut[idx] = lr + (cR - lr) * k;\n            lut[idx + 1] = lg + (cG - lg) * k;\n            lut[idx + 2] = lb + (cB - lb) * k;\n          }\n        }\n      }\n    }\n  }\n  return { size: N, data: lut };\n}\n\n/**\n * Serialize a LUT as an Adobe .cube file (R varies fastest).\n * @param {{size:number,data:Float32Array}} lut\n * @param {string} title\n * @returns {string}\n */\nfunction exportCube(lut, title = 'looklab') {\n  const N = lut.size;\n  const A = lut.data;\n  const safeTitle = String(title).replace(/[\"\\r\\n\\x00-\\x1f]/g, ' ').slice(0, 120);\n  const lines = [`TITLE \"${safeTitle}\"`, `LUT_3D_SIZE ${N}`, 'DOMAIN_MIN 0.0 0.0 0.0', 'DOMAIN_MAX 1.0 1.0 1.0'];\n  const f = (x) => clamp(x, 0, 1).toFixed(6);\n  for (let b = 0; b < N; b++) {\n    for (let g = 0; g < N; g++) {\n      for (let r = 0; r < N; r++) {\n        const i = ((b * N + g) * N + r) * 3;\n        lines.push(`${f(A[i])} ${f(A[i + 1])} ${f(A[i + 2])}`);\n      }\n    }\n  }\n  return lines.join('\\n') + '\\n';\n}\n\nreturn {analyzeReference,bakeLUT,exportCube};\n})();\n__modules[\"physics.js\"] = (() => {\nconst HALATION_SCALES = [1.4, 1, 0.7];\nconst DEFAULT_BIAS = [0.9, 0.35, 0.05];\n\nfunction sigmoid(x) {\n  return 1 / (1 + Math.exp(-x));\n}\n\nfunction clamp01(x) {\n  return Math.max(0, Math.min(1, x));\n}\n\nfunction luminance(data, i) {\n  return 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];\n}\n\n// A symmetric, normalized Gaussian sampled to four standard deviations.\n// Only the center and positive offsets need to be stored.\nfunction gaussianWeights(sigma) {\n  const radius = sigma > 0 ? Math.ceil(4 * sigma) : 0;\n  const weights = new Float64Array(radius + 1);\n  weights[0] = 1;\n  let total = 1;\n  for (let d = 1; d <= radius; d++) {\n    const offset = d / sigma;\n    weights[d] = Math.exp(-0.5 * offset * offset);\n    total += 2 * weights[d];\n  }\n  for (let d = 0; d <= radius; d++) weights[d] /= total;\n  return weights;\n}\n\nfunction convolveLine(src, dst, len, weights) {\n  const radius = weights.length - 1;\n  if (len <= 1 || radius === 0) {\n    dst.set(src);\n    return;\n  }\n  for (let x = 0; x < len; x++) {\n    let sum = src[x] * weights[0];\n    const inside = Math.min(radius, x, len - 1 - x);\n    for (let d = 1; d <= inside; d++) {\n      sum += weights[d] * (src[x - d] + src[x + d]);\n    }\n    // Extend the nearest endpoint wherever the kernel crosses an image edge.\n    for (let d = inside + 1; d <= radius; d++) {\n      sum += weights[d] * (src[Math.max(0, x - d)] + src[Math.min(len - 1, x + d)]);\n    }\n    dst[x] = sum;\n  }\n}\n\nfunction gaussianBlur1D(src, len, sigma) {\n  const line = src.subarray(0, len);\n  const result = new Float32Array(line.length);\n  convolveLine(line, result, line.length, gaussianWeights(sigma));\n  return result;\n}\n\n// One horizontal and one vertical pass. Reuse the two line buffers for every\n// plane so both convolutions can read contiguous samples even on large images.\nfunction blurPlane(src, dst, width, height, weights, line, filtered) {\n  const row = line.subarray(0, width);\n  const filteredRow = filtered.subarray(0, width);\n  for (let y = 0; y < height; y++) {\n    const start = y * width;\n    for (let x = 0; x < width; x++) row[x] = src[start + x];\n    convolveLine(row, filteredRow, width, weights);\n    dst.set(filteredRow, start);\n  }\n  const column = line.subarray(0, height);\n  const filteredColumn = filtered.subarray(0, height);\n  for (let x = 0; x < width; x++) {\n    for (let y = 0; y < height; y++) column[y] = dst[y * width + x];\n    convolveLine(column, filteredColumn, height, weights);\n    for (let y = 0; y < height; y++) dst[y * width + x] = filteredColumn[y];\n  }\n}\n\n// The 128-strip normal ziggurat (Marsaglia and Tsang). Most draws use one\n// random integer, a comparison and a multiply. Only strip edges need exp/log.\nconst TAIL = 3.442619855899;\nconst STRIP_AREA = 0.00991256303526217;\nconst cutoff = new Uint32Array(128);\nconst scale = new Float64Array(128);\nconst density = new Float64Array(128);\n{\n  const signedRange = 0x80000000;\n  let x = TAIL;\n  let f = Math.exp(-0.5 * x * x);\n  const base = STRIP_AREA / f;\n  cutoff[0] = signedRange * x / base;\n  scale[0] = base / signedRange;\n  density[0] = 1;\n  scale[127] = x / signedRange;\n  density[127] = f;\n  for (let strip = 126; strip > 0; strip--) {\n    const previous = x;\n    x = Math.sqrt(-2 * Math.log(STRIP_AREA / x + f));\n    f = Math.exp(-0.5 * x * x);\n    cutoff[strip + 1] = signedRange * x / previous;\n    scale[strip] = x / signedRange;\n    density[strip] = f;\n  }\n}\n\nfunction gaussianGenerator(seed) {\n  // SFC32 supplies one signed 32-bit draw per strip. The counter also\n  // gives seed zero a nonzero stream.\n  let a = seed | 0, b = 0x9e3779b9 | 0, c = 0x243f6a88, counter = 1;\n  function integer() {\n    const draw = (a + b + counter) | 0;\n    counter = (counter + 1) | 0;\n    a = b ^ (b >>> 9);\n    b = (c + (c << 3)) | 0;\n    c = (((c << 21) | (c >>> 11)) + draw) | 0;\n    return draw;\n  }\n  for (let i = 0; i < 16; i++) integer();\n  function uniform() {\n    return ((integer() >>> 0) + 0.5) / 0x100000000;\n  }\n  function edge(n, strip) {\n    for (;;) {\n      if (strip === 0) {\n        let x, y;\n        do {\n          x = -Math.log(uniform()) / TAIL;\n          y = -Math.log(uniform());\n        } while (2 * y < x * x);\n        return n > 0 ? TAIL + x : -TAIL - x;\n      }\n      const x = n * scale[strip];\n      if (density[strip] + uniform() * (density[strip - 1] - density[strip]) < Math.exp(-0.5 * x * x)) return x;\n      n = integer();\n      strip = n & 127;\n      if (Math.abs(n) < cutoff[strip]) return n * scale[strip];\n    }\n  }\n  return function normal() {\n    const n = integer();\n    const strip = n & 127;\n    return Math.abs(n) < cutoff[strip] ? n * scale[strip] : edge(n, strip);\n  };\n}\n\n// Map source pixels to neighboring grid centers, including partial edge cells.\nfunction samplingAxis(length, step) {\n  const cells = Math.ceil(length / step);\n  const centers = new Float64Array(cells);\n  const left = new Uint32Array(length);\n  const right = new Uint32Array(length);\n  const fraction = new Float32Array(length);\n  const linear = new Float64Array(cells);\n  const square = new Float64Array(cells);\n  const cross = new Float64Array(cells);\n  for (let j = 0; j < cells; j++) centers[j] = (j * step + Math.min((j + 1) * step, length) - 1) / 2;\n  let j = 0, spread = 0;\n  for (let i = 0; i < length; i++) {\n    while (j + 1 < cells && i >= centers[j + 1]) j++;\n    const k = Math.min(j + 1, cells - 1);\n    const t = j === k ? 0 : Math.fround(Math.max(0, (i - centers[j]) / (centers[k] - centers[j])));\n    left[i] = j;\n    right[i] = k;\n    fraction[i] = t;\n    linear[j] += 1 - t;\n    linear[k] += t;\n    square[j] += (1 - t) ** 2;\n    square[k] += t * t;\n    cross[j] += t * (1 - t);\n    spread += (1 - t) * (i - centers[j]) ** 2 + t * (i - centers[k]) ** 2;\n  }\n  return { cells, length, left, right, fraction, linear, square, cross, variance: spread / length };\n}\n\nfunction samplingGrid(width, height, minSigma) {\n  // Bound the Gaussian kernel width as the image and its physical radii grow.\n  // Introduce a 1.5-pixel grid between native pixels and 2x downsampling.\n  // The paired tent filters on these grids have sigmas about 0.89 and 1.22.\n  let step = 1;\n  if (minSigma >= 1.2) step = Math.max(2, Math.round(minSigma));\n  else if (minSigma >= 0.85) step = 1.5;\n  return { step, x: samplingAxis(width, step), y: samplingAxis(height, step) };\n}\n\n// A tent filter on each axis distributes every pixel between adjacent cells.\n// This preserves the centroid of an isolated highlight between grid centers.\nfunction downsampleRow(data, start, x, row) {\n  row.fill(0);\n  for (let px = 0, i = start; px < x.length; px++, i += 3) {\n    const a = 3 * x.left[px], b = 3 * x.right[px], t = x.fraction[px];\n    const r = data[i], g = data[i + 1], blue = data[i + 2];\n    row[a] += (1 - t) * r;\n    row[a + 1] += (1 - t) * g;\n    row[a + 2] += (1 - t) * blue;\n    row[b] += t * r;\n    row[b + 1] += t * g;\n    row[b + 2] += t * blue;\n  }\n}\n\nfunction downsample(data, { step, x, y }) {\n  if (step === 1) return data;\n  const stride = 3 * x.cells;\n  const low = new Float32Array(stride * y.cells);\n  const row = new Float32Array(stride);\n  for (let py = 0; py < y.length; py++) {\n    downsampleRow(data, 3 * py * x.length, x, row);\n    const a = y.left[py] * stride, b = y.right[py] * stride, t = y.fraction[py];\n    for (let j = 0; j < stride; j++) {\n      low[a + j] += (1 - t) * row[j];\n      low[b + j] += t * row[j];\n    }\n  }\n  for (let gy = 0; gy < y.cells; gy++) {\n    for (let gx = 0; gx < x.cells; gx++) {\n      const j = 3 * (gy * x.cells + gx);\n      const area = x.linear[gx] * y.linear[gy];\n      low[j] /= area;\n      low[j + 1] /= area;\n      low[j + 2] /= area;\n    }\n  }\n  return low;\n}\n\nfunction blurGrid(data, grid, sigmas) {\n  const width = grid.x.cells, height = grid.y.cells, count = width * height;\n  const out = new Float32Array(data.length);\n  const plane = new Float32Array(count);\n  const line = new Float32Array(Math.max(width, height));\n  const filtered = new Float32Array(line.length);\n  // Sampling and reconstruction each add one tent's variance. The longer\n  // axis gives the best estimate, particularly for single-row/column images.\n  const axis = grid.x.length >= grid.y.length ? grid.x : grid.y;\n  const variance = 2 * axis.variance;\n  for (let c = 0; c < 3; c++) {\n    const sigma = Math.sqrt(Math.max(0, sigmas[c] ** 2 - variance)) / grid.step;\n    // At subpixel residual scales, match the desired variance with three taps.\n    const weights = grid.step > 1 && sigma < 0.65\n      ? Float64Array.of(1 - sigma * sigma, 0.5 * sigma * sigma)\n      : gaussianWeights(sigma);\n    for (let i = 0; i < count; i++) plane[i] = data[3 * i + c];\n    blurPlane(plane, plane, width, height, weights, line, filtered);\n    for (let i = 0; i < count; i++) out[3 * i + c] = plane[i];\n  }\n  return out;\n}\n\nfunction octaveWeight(weight, count, sum, energy) {\n  const variance = energy / count - (sum / count) ** 2;\n  return variance > 0 ? weight / Math.sqrt(variance) : 0;\n}\n\n// The bilinear field's full-resolution first and second moments. The cached\n// sums of basis weights include edge pixels. Neighbor products account for\n// interpolation's covariance without expanding either octave to a 12MP image.\nfunction interpolatedWeight(weight, values, { x, y, step }) {\n  let sum = 0, energy = 0;\n  if (step === 1) {\n    for (let i = 0; i < values.length; i++) {\n      sum += values[i];\n      energy += values[i] ** 2;\n    }\n  } else {\n    for (let gy = 0; gy < y.cells; gy++) {\n      let rowSum = 0, rowEnergy = 0, nextRowProduct = 0;\n      const dy = gy + 1 < y.cells ? 3 * x.cells : 0;\n      for (let gx = 0; gx < x.cells; gx++) {\n        const j = 3 * (gy * x.cells + gx);\n        const dx = gx + 1 < x.cells ? 3 : 0;\n        const wx = x.linear[gx], xx = x.square[gx], xy = x.cross[gx];\n        for (let c = 0; c < 3; c++) {\n          const a = values[j + c], b = values[j + c + dx];\n          const below = values[j + c + dy], diagonal = values[j + c + dx + dy];\n          rowSum += wx * a;\n          rowEnergy += xx * a * a + 2 * xy * a * b;\n          nextRowProduct += xx * a * below + xy * (a * diagonal + b * below);\n        }\n      }\n      sum += y.linear[gy] * rowSum;\n      energy += y.square[gy] * rowEnergy + 2 * y.cross[gy] * nextRowProduct;\n    }\n  }\n  return octaveWeight(weight, 3 * x.length * y.length, sum, energy);\n}\n\nfunction expandedRows(values, { x, y, step }, visit) {\n  const stride = 3 * x.cells;\n  if (step === 1) {\n    for (let i = 0; i < values.length; i += stride) visit(values.subarray(i, i + stride), i);\n    return;\n  }\n  const vertical = new Float32Array(stride);\n  const row = new Float32Array(3 * x.length);\n  for (let gy = 0; gy < y.length; gy++) {\n    const top = y.left[gy] * stride, bottom = y.right[gy] * stride;\n    const v = y.fraction[gy];\n    for (let j = 0; j < stride; j++) vertical[j] = values[top + j] + v * (values[bottom + j] - values[top + j]);\n    for (let gx = 0; gx < x.length; gx++) {\n      const a = 3 * x.left[gx], b = 3 * x.right[gx], t = x.fraction[gx];\n      const j = gx * 3;\n      row[j] = vertical[a] + t * (vertical[b] - vertical[a]);\n      row[j + 1] = vertical[a + 1] + t * (vertical[b + 1] - vertical[a + 1]);\n      row[j + 2] = vertical[a + 2] + t * (vertical[b + 2] - vertical[a + 2]);\n    }\n    visit(row, gy * row.length);\n  }\n}\n\n// Standalone grain defaults: sigma .02 and size 1.5 at the 480px anchor.\nfunction renderGrain(img, p, mult = 1) {\n  const { width, height, data } = img;\n  const { sigma = 0.02, grainSize = 1.5, lumA = -2, lumB = 1.5, lumC = 0.8, seed = 1234 } = p ?? {};\n  const amount = sigma * mult;\n  if (amount === 0 || data.length === 0) return { width, height, data: data.slice() };\n\n  const count = width * height;\n  const size = grainSize * Math.sqrt(count) / 480;\n  const normal = gaussianGenerator(seed);\n  const result = new Float32Array(data.length);\n  let sum = 0, energy = 0;\n  for (let i = 0; i < data.length; i += 3) {\n    const shared = normal();\n    const r = 0.5 * (shared + normal()), g = 0.5 * (shared + normal()), b = 0.5 * (shared + normal());\n    result[i] = r;\n    result[i + 1] = g;\n    result[i + 2] = b;\n    sum += r + g + b;\n    energy += r * r + g * g + b * b;\n  }\n\n  const middleSigma = 0.6 * size, coarseSigma = 1.2 * size;\n  const fineWeight = octaveWeight(0.5, data.length, sum, energy);\n  const grid = samplingGrid(width, height, middleSigma);\n  const low = downsample(result, grid);\n  const middle = blurGrid(low, grid, [middleSigma, middleSigma, middleSigma]);\n  const coarse = blurGrid(low, grid, [coarseSigma, coarseSigma, coarseSigma]);\n  const middleWeight = interpolatedWeight(0.33, middle, grid);\n  const coarseWeight = interpolatedWeight(0.17, coarse, grid);\n  for (let i = 0; i < middle.length; i++) middle[i] = middleWeight * middle[i] + coarseWeight * coarse[i];\n  expandedRows(middle, grid, (row, start) => {\n    for (let j = 0; j < row.length; j += 3) {\n      const i = start + j, l = luminance(data, i);\n      const gain = amount * sigmoid((lumA * l + lumB) * l + lumC);\n      result[i] = clamp01(data[i] + gain * (fineWeight * result[i] + row[j]));\n      result[i + 1] = clamp01(data[i + 1] + gain * (fineWeight * result[i + 1] + row[j + 1]));\n      result[i + 2] = clamp01(data[i + 2] + gain * (fineWeight * result[i + 2] + row[j + 2]));\n    }\n  });\n  return { width, height, data: result };\n}\n\n// Standalone halation defaults: threshold .8, radius 3 at 480px, intensity .2.\nfunction renderHalation(img, p, mult = 1) {\n  const { width, height, data } = img;\n  const { threshold = 0.8, radius = 3, intensity = 0.2, bias = DEFAULT_BIAS } = p ?? {};\n  const amount = intensity * mult;\n  if (amount === 0 || data.length === 0) return { width, height, data: data.slice() };\n\n  const count = width * height;\n  const size = radius * Math.sqrt(count) / 480;\n  const result = new Float32Array(data.length);\n  for (let i = 0; i < data.length; i += 3) {\n    const mask = sigmoid(20 * (luminance(data, i) - threshold));\n    result[i] = data[i] * mask;\n    result[i + 1] = data[i + 1] * mask;\n    result[i + 2] = data[i + 2] * mask;\n  }\n  const gain = DEFAULT_BIAS.map((fallback, c) => amount * sigmoid(bias?.[c] ?? fallback));\n  const grid = samplingGrid(width, height, 0.7 * size);\n  const highlights = size > 0 ? blurGrid(downsample(result, grid), grid, HALATION_SCALES.map(s => s * size)) : result;\n  expandedRows(highlights, grid, (row, start) => {\n    for (let j = 0; j < row.length; j += 3) {\n      const i = start + j;\n      result[i] = clamp01(data[i] + gain[0] * row[j]);\n      result[i + 1] = clamp01(data[i + 1] + gain[1] * row[j + 1]);\n      result[i + 2] = clamp01(data[i + 2] + gain[2] * row[j + 2]);\n    }\n  });\n  return { width, height, data: result };\n}\n\nreturn {gaussianBlur1D,renderGrain,renderHalation};\n})();\n__modules[\"render.js\"] = (() => {\n// looklab/render.js\n// Color application and pipeline glue. Physics (grain / halation) lives in\n// physics.js and follows the published method in arXiv:2608.14702.\n\nconst { renderGrain, renderHalation } = __modules[\"physics.js\"];\nconst LR = 0.2126;\nconst LG = 0.7152;\nconst LB = 0.0722;\n\nconst clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);\n\nfunction assertImage(img) {\n  if (!img || !img.width || !img.height || !img.data || img.data.length !== img.width * img.height * 3) {\n    throw new Error('render: invalid image');\n  }\n}\n\n/**\n * Trilinear LUT application with a strength blend.\n * @param {{width:number,height:number,data:Float32Array}} img\n * @param {{size:number,data:Float32Array}} lut\n * @param {number} strength 0..2, 1 = full transfer\n * @param {number} chroma 0..1, 1 = keep the LUT's saturation, 0 = neutral\n * @returns {{width:number,height:number,data:Float32Array}}\n */\nfunction applyLUT(img, lut, strength = 1, chroma = 1) {\n  assertImage(img);\n  const { width: w, height: h, data } = img;\n  const N = lut.size;\n  const A = lut.data;\n  const M = N - 1;\n  const out = new Float32Array(w * h * 3);\n  const base = Math.max(0, Math.min(2, strength));\n  const ck = Math.max(0, Math.min(1, chroma));\n\n  for (let p = 0, i = 0, o = 0; p < w * h; p++, i += 3, o += 3) {\n    const r = clamp01(data[i]);\n    const g = clamp01(data[i + 1]);\n    const b = clamp01(data[i + 2]);\n\n    const fr = r * M;\n    const fg = g * M;\n    const fb = b * M;\n    const r0 = fr | 0;\n    const g0 = fg | 0;\n    const b0 = fb | 0;\n    const r1 = r0 < M ? r0 + 1 : r0;\n    const g1 = g0 < M ? g0 + 1 : g0;\n    const b1 = b0 < M ? b0 + 1 : b0;\n    const dr = fr - r0;\n    const dg = fg - g0;\n    const db = fb - b0;\n\n    const b0o = b0 * N * N;\n    const b1o = b1 * N * N;\n    const g0o = g0 * N;\n    const g1o = g1 * N;\n\n    const i000 = (b0o + g0o + r0) * 3;\n    const i100 = i000 + (r1 - r0) * 3;\n    const i010 = i000 + (g1 - g0) * N * 3;\n    const i110 = i010 + (r1 - r0) * 3;\n    const i001 = i000 + (b1 - b0) * N * N * 3;\n    const i101 = i001 + (r1 - r0) * 3;\n    const i011 = i001 + (g1 - g0) * N * 3;\n    const i111 = i011 + (r1 - r0) * 3;\n\n    // Highlight protection: fade the transfer out near white so a dark\n    // reference does not crush specular detail.\n    const L = LR * r + LG * g + LB * b;\n    let hp = (L - 0.75) / 0.25;\n    hp = hp < 0 ? 0 : hp > 1 ? 1 : hp;\n    const s = base * (1 - 0.5 * hp);\n\n    let v0 = 0;\n    let v1 = 0;\n    let v2 = 0;\n    for (let c = 0; c < 3; c++) {\n      const x00 = A[i000 + c] + (A[i100 + c] - A[i000 + c]) * dr;\n      const x10 = A[i010 + c] + (A[i110 + c] - A[i010 + c]) * dr;\n      const x01 = A[i001 + c] + (A[i101 + c] - A[i001 + c]) * dr;\n      const x11 = A[i011 + c] + (A[i111 + c] - A[i011 + c]) * dr;\n      const y0 = x00 + (x10 - x00) * dg;\n      const y1 = x01 + (x11 - x01) * dg;\n      const v = y0 + (y1 - y0) * db;\n      if (c === 0) v0 = v;\n      else if (c === 1) v1 = v;\n      else v2 = v;\n    }\n    // Choma below 1 keeps the input's own hue: take the LUT's luminance and\n    // put the original color's relative channel ratios back on top of it.\n    // The old approach averaged toward gray, which desaturated content that\n    // the reference should never have touched (e.g. a blue sky).\n    if (ck < 1) {\n      const yLut = LR * v0 + LG * v1 + LB * v2;\n      const yIn = LR * r + LG * g + LB * b;\n      const gf = yIn > 1e-6 ? yLut / yIn : 1;\n      const h0 = clamp01(r * gf);\n      const h1 = clamp01(g * gf);\n      const h2 = clamp01(b * gf);\n      v0 = h0 + (v0 - h0) * ck;\n      v1 = h1 + (v1 - h1) * ck;\n      v2 = h2 + (v2 - h2) * ck;\n    }\n    out[o] = clamp01(r + (v0 - r) * s);\n    out[o + 1] = clamp01(g + (v1 - g) * s);\n    out[o + 2] = clamp01(b + (v2 - b) * s);\n  }\n\n  return { width: w, height: h, data: out };\n}\n\n/**\n * Film tone: black-point lift, quadratic highlight rolloff, and split toning,\n * all derived from reference statistics (arXiv:2608.14702, Sec. 3.4.2).\n */\nfunction applyFilmTone(img, stats, strength = 1, cast = 1) {\n  assertImage(img);\n  const { width: w, height: h, data } = img;\n  const s = Math.max(0, Math.min(2, strength));\n  const s1 = Math.min(1, s);\n  const lift = Math.max(0, stats.blackPoint - 0.02) * 0.8 * s1;\n  const roll = 1 - (1 - stats.whitePoint) * s1;\n  const tS = stats.shadowCast;\n  const tH = stats.highlightCast;\n  const out = new Float32Array(w * h * 3);\n\n  for (let p = 0, i = 0; p < w * h; p++, i += 3) {\n    let r = data[i] * (1 - lift) + lift;\n    let g = data[i + 1] * (1 - lift) + lift;\n    let b = data[i + 2] * (1 - lift) + lift;\n\n    const k = 1 - roll;\n    r = r * (1 - r * r * k);\n    g = g * (1 - g * g * k);\n    b = b * (1 - b * b * k);\n\n    const L = clamp01(LR * r + LG * g + LB * b);\n    const tint = Math.max(0, Math.min(1, cast));\n    const wS = (1 - L) * (1 - L) * s * 0.8 * tint;\n    const wH = L * L * s * 0.8 * tint;\n\n    out[i] = clamp01(r + wS * tS[0] + wH * tH[0]);\n    out[i + 1] = clamp01(g + wS * tS[1] + wH * tH[1]);\n    out[i + 2] = clamp01(b + wS * tS[2] + wH * tH[2]);\n  }\n\n  return { width: w, height: h, data: out };\n}\n\n/** Pointwise color path shared by preview, image export and LUT baking. */\nfunction renderColor(img, look, params = {}) {\n  const { color = 1, tone = 1, chroma = 1, cast = 1, exposure = 0, reachOnly = false } = params;\n  let input = img;\n  const ev = Math.max(-2, Math.min(2, exposure));\n  if (ev !== 0) {\n    assertImage(img);\n    const gain = 2 ** ev;\n    const data = new Float32Array(img.data.length);\n    for (let i = 0; i < data.length; i++) {\n      const s = clamp01(img.data[i]);\n      const linear = s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;\n      const v = linear * gain;\n      data[i] = clamp01(v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);\n    }\n    input = { width: img.width, height: img.height, data };\n  }\n  const colorTint = reachOnly ? 0 : Math.max(0, Math.min(1, chroma));\n  const splitTint = reachOnly ? 0 : Math.max(0, Math.min(1, cast));\n  return applyFilmTone(applyLUT(input, look.lut, color, colorTint), look.stats, tone, splitTint);\n}\n\n/**\n * Sample the complete pointwise color transform on a standard RGB lattice.\n * Grain and halation depend on spatial context and are saved in .looklab.json.\n * External LUT interpolation approximates this path between lattice points.\n */\nfunction bakeColorLUT(look, params = {}, size = 33) {\n  if (!Number.isInteger(size) || size < 2 || size > 65) throw new Error('LUT size must be 2..65');\n  const data = new Float32Array(size ** 3 * 3);\n  for (let b = 0; b < size; b++) {\n    for (let g = 0; g < size; g++) {\n      for (let r = 0; r < size; r++) {\n        const i = ((b * size + g) * size + r) * 3;\n        data[i] = r / (size - 1);\n        data[i + 1] = g / (size - 1);\n        data[i + 2] = b / (size - 1);\n      }\n    }\n  }\n  const result = renderColor({ width: size ** 2, height: size, data }, look, params);\n  return { size, data: result.data };\n}\n\n/**\n * Full pipeline: color LUT, film tone, grain, halation.\n * @param {object} img\n * @param {{stats:object,lut:object}} look\n * @param {{color?:number,tone?:number,grain?:number,halation?:number,seed?:number}} params\n */\nfunction renderAll(img, look, params = {}) {\n  const { grain = 1, halation = 1, seed = 1234, reachOnly = false } = params;\n  const { stats } = look;\n\n  let out = renderColor(img, look, params);\n  out = renderGrain(\n    out,\n    {\n      sigma: stats.grainSigma,\n      grainSize: stats.grainSize,\n      lumA: stats.lumA,\n      lumB: stats.lumB,\n      lumC: stats.lumC,\n      seed,\n    },\n    reachOnly ? 0 : grain,\n  );\n  out = renderHalation(\n    out,\n    {\n      threshold: stats.halThreshold,\n      radius: stats.halRadius,\n      intensity: stats.halIntensity,\n      bias: stats.halBias,\n    },\n    reachOnly ? 0 : halation,\n  );\n  return out;\n}\n\nreturn {applyLUT,applyFilmTone,renderColor,bakeColorLUT,renderAll};\n})();\n__modules[\"presets.js\"] = (() => {\n// Portable complete looks. These built-in looks are original artistic curves,\n// not trained models or measured simulations of named film stocks.\nconst MAX_PRESET_LENGTH = 25_000_000;\nconst clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));\nconst DEFAULT_PARAMS = Object.freeze({\n  color: 1, tone: 1, grain: 1, halation: 1, chroma: 1,\n  cast: 1, exposure: 0, seed: 1234,\n});\nconst scalarRanges = {\n  blackPoint: [0, 1], whitePoint: [0, 1], grainSigma: [0, 0.1],\n  grainSize: [0.1, 20], lumA: [-20, 20], lumB: [-20, 20], lumC: [-20, 20],\n  halThreshold: [0, 1], halRadius: [0, 40], halIntensity: [0, 2],\n};\nconst paramRanges = {\n  color: [0, 2], tone: [0, 2], grain: [0, 2], halation: [0, 2],\n  chroma: [0, 1], cast: [0, 1], exposure: [-2, 2], seed: [0, 4294967295],\n};\n\nfunction object(value, name) {\n  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${name} 格式无效`);\n  return value;\n}\n\nfunction number(value, range, name) {\n  if (typeof value !== 'number' || !Number.isFinite(value) || value < range[0] || value > range[1]) {\n    throw new Error(`${name} 超出范围或不是有限数值`);\n  }\n  return value;\n}\n\nfunction vector(value, length, range, name, typed = false) {\n  if ((!Array.isArray(value) && !ArrayBuffer.isView(value)) || value.length !== length) {\n    throw new Error(`${name} 长度无效`);\n  }\n  const out = typed ? new Float32Array(length) : new Array(length);\n  for (let i = 0; i < length; i++) out[i] = number(value[i], range, name);\n  return out;\n}\n\nfunction validateLook(value) {\n  const look = object(value, '预设');\n  const source = object(look.stats, '参考统计');\n  if (source.size !== 256) throw new Error('参考统计尺寸无效');\n  const stats = { size: 256, cdf: vector(source.cdf, 1024, [0, 1], 'CDF', true) };\n  for (let c = 0; c < 4; c++) {\n    let previous = 0;\n    for (let i = 0; i < 256; i++) {\n      const current = stats.cdf[c * 256 + i];\n      if (current + 1e-7 < previous) throw new Error('CDF 必须单调递增');\n      previous = current;\n    }\n    if (Math.abs(previous - 1) > 1e-6) throw new Error('CDF 末值必须为 1');\n  }\n  for (const [key, range] of Object.entries(scalarRanges)) stats[key] = number(source[key], range, key);\n  if (stats.blackPoint > stats.whitePoint) throw new Error('黑白场顺序无效');\n  stats.shadowCast = vector(source.shadowCast, 3, [-1, 1], '暗部色偏');\n  stats.highlightCast = vector(source.highlightCast, 3, [-1, 1], '亮部色偏');\n  stats.mean = vector(source.mean, 3, [0, 1], '均值');\n  stats.std = vector(source.std, 3, [0, 1], '标准差');\n  stats.halBias = vector(source.halBias, 3, [-4, 4], '光晕颜色');\n  stats.roughness = source.roughness === undefined ? 1 : number(source.roughness, [0, 1], 'roughness');\n  const sourceLut = object(look.lut, 'LUT');\n  const size = number(sourceLut.size, [2, 65], 'LUT 尺寸');\n  if (!Number.isInteger(size)) throw new Error('LUT 尺寸必须为整数');\n  const lut = { size, data: vector(sourceLut.data, size ** 3 * 3, [0, 1], 'LUT', true) };\n  return { stats, lut };\n}\n\nfunction validateParams(value) {\n  const source = object(value, '调色参数');\n  const params = {};\n  for (const [key, range] of Object.entries(paramRanges)) {\n    params[key] = number(source[key] === undefined ? DEFAULT_PARAMS[key] : source[key], range, key);\n  }\n  if (!Number.isInteger(params.seed)) throw new Error('随机种子必须为整数');\n  return params;\n}\n\nfunction presetName(value) {\n  if (typeof value !== 'string' || !value.trim() || value.length > 120 || /[\\x00-\\x1f]/.test(value)) {\n    throw new Error('预设名称应为 1–120 个可见字符');\n  }\n  return value.trim();\n}\n\n/** Return a JSON file containing all required look data, never source images. */\nfunction createPreset(look, params = {}, name = '我的胶片风格', reachOnly = false) {\n  if (typeof reachOnly !== 'boolean') throw new Error('亮度模式格式无效');\n  const checked = validateLook(look);\n  const data = {\n    format: 'looklab', version: 1, name: presetName(name), reachOnly,\n    look: {\n      stats: { ...checked.stats, cdf: Array.from(checked.stats.cdf) },\n      lut: { size: checked.lut.size, data: Array.from(checked.lut.data) },\n    },\n    params: validateParams(params),\n  };\n  return JSON.stringify(data);\n}\n\n/** Validate untrusted preset files before allocating LUTs or rendering. */\nfunction parsePreset(text) {\n  if (typeof text !== 'string' || text.length > MAX_PRESET_LENGTH) throw new Error('预设文件过大或格式无效');\n  let data;\n  try { data = JSON.parse(text); } catch { throw new Error('无法读取预设 JSON 文件'); }\n  object(data, '预设文件');\n  if (data.format !== 'looklab' || data.version !== 1) throw new Error('不支持的预设格式或版本');\n  if (typeof data.reachOnly !== 'boolean') throw new Error('亮度模式格式无效');\n  return {\n    name: presetName(data.name), reachOnly: data.reachOnly,\n    look: validateLook(data.look), params: validateParams(data.params),\n  };\n}\n\nconst BUILTIN_PRESETS = Object.freeze([\n  Object.freeze({ id: 'warm', name: '暖日胶片', description: '柔暖高光 · 轻盈颗粒', color: '#bd8b57' }),\n  Object.freeze({ id: 'cinema', name: '青橙电影', description: '青色暗部 · 温暖亮部', color: '#477b7b' }),\n  Object.freeze({ id: 'fade', name: '褪色午后', description: '抬起黑场 · 柔和色彩', color: '#9d8e82' }),\n  Object.freeze({ id: 'mono', name: '银盐黑白', description: '经典反差 · 细腻银粒', color: '#8b8b8b' }),\n]);\n\nfunction createBuiltinLook(id) {\n  const metadata = BUILTIN_PRESETS.find((item) => item.id === id);\n  if (!metadata) throw new Error('未知内置风格');\n  const cdf = new Float32Array(1024);\n  for (let c = 0; c < 4; c++) for (let i = 0; i < 256; i++) cdf[c * 256 + i] = (i + 1) / 256;\n  const stats = {\n    size: 256, cdf, blackPoint: 0.02, whitePoint: 0.98,\n    shadowCast: [0, 0, 0], highlightCast: [0, 0, 0],\n    mean: [0.5, 0.5, 0.5], std: [0.28, 0.28, 0.28],\n    grainSigma: 0.013, grainSize: 1.35, lumA: -2, lumB: 1.5, lumC: 0.8,\n    halThreshold: 0.86, halRadius: 3, halIntensity: 0.16, halBias: [0.9, 0.35, 0.05], roughness: 1,\n  };\n  const params = { ...DEFAULT_PARAMS, color: 0.9, grain: 0.6, halation: 0.45 };\n  if (id === 'warm') {\n    stats.shadowCast = [0.005, 0.002, -0.007];\n    stats.highlightCast = [0.025, 0.006, -0.031];\n    stats.blackPoint = 0.045;\n  } else if (id === 'cinema') {\n    stats.shadowCast = [-0.032, 0.011, 0.021];\n    stats.highlightCast = [0.027, 0.004, -0.031];\n    stats.whitePoint = 0.96;\n    params.color = 1;\n  } else if (id === 'fade') {\n    stats.blackPoint = 0.1;\n    stats.whitePoint = 0.92;\n    stats.shadowCast = [0.018, -0.004, -0.014];\n    stats.highlightCast = [0.012, 0.002, -0.014];\n    params.grain = 0.8;\n  } else {\n    stats.blackPoint = 0.035;\n    stats.whitePoint = 0.99;\n    stats.grainSigma = 0.022;\n    stats.halIntensity = 0;\n    params.color = 1;\n    params.grain = 0.85;\n    params.halation = 0;\n  }\n  const size = 33;\n  const data = new Float32Array(size ** 3 * 3);\n  const contrast = (value, amount) => clamp(value + amount * (value - 0.5) * value * (1 - value));\n  for (let b = 0; b < size; b++) for (let g = 0; g < size; g++) for (let r = 0; r < size; r++) {\n    const i = ((b * size + g) * size + r) * 3;\n    const rgb = [r / 32, g / 32, b / 32];\n    const y = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];\n    for (let c = 0; c < 3; c++) {\n      let v;\n      if (id === 'mono') v = contrast(y, 0.9);\n      else if (id === 'fade') v = contrast(y + (rgb[c] - y) * 0.78, -0.35);\n      else {\n        v = contrast(y + (rgb[c] - y) * (id === 'cinema' ? 0.9 : 0.94), id === 'cinema' ? 0.65 : 0.35);\n        if (id === 'warm') v += [0.015, 0.003, -0.012][c] * 4 * v * (1 - v);\n      }\n      data[i + c] = clamp(v);\n    }\n  }\n  return { name: metadata.name, reachOnly: false, look: { stats, lut: { size, data } }, params };\n}\n\nreturn {createPreset,parsePreset,BUILTIN_PRESETS,createBuiltinLook};\n})();\n__modules[\"engine.js\"] = (() => {\n// looklab/engine.js — single entry point used by the UI.\n\nconst { analyzeReference, bakeLUT, exportCube } = __modules[\"look.js\"];\nconst { applyLUT, applyFilmTone, renderColor, bakeColorLUT, renderAll } = __modules[\"render.js\"];\nconst { createPreset, parsePreset, createBuiltinLook, BUILTIN_PRESETS } = __modules[\"presets.js\"];\nreturn {analyzeReference,bakeLUT,exportCube,applyLUT,applyFilmTone,renderColor,bakeColorLUT,renderAll,createPreset,parsePreset,createBuiltinLook,BUILTIN_PRESETS};\n})();\n__modules[\"worker.js\"] = (() => {\nconst { analyzeReference, bakeLUT, renderAll, renderColor, bakeColorLUT, exportCube } = __modules[\"engine.js\"];\nconst { renderGrain, renderHalation } = __modules[\"physics.js\"];\n// Jobs run away from the UI thread. Terminating this worker cancels an export.\nfunction fromRGBA({ width, height, data }) {\n  const rgb = new Float32Array(width * height * 3);\n  for (let p = 0, j = 0; p < width * height; p++, j += 3) {\n    rgb[j] = data[p * 4] / 255;\n    rgb[j + 1] = data[p * 4 + 1] / 255;\n    rgb[j + 2] = data[p * 4 + 2] / 255;\n  }\n  return { width, height, data: rgb };\n}\n\nfunction toRGBA(img) {\n  const data = new Uint8ClampedArray(img.width * img.height * 4);\n  for (let p = 0, j = 0; p < img.width * img.height; p++, j += 3) {\n    for (let c = 0; c < 3; c++) data[p * 4 + c] = Math.round(Math.max(0, Math.min(1, img.data[j + c])) * 255);\n    data[p * 4 + 3] = 255;\n  }\n  return { width: img.width, height: img.height, data };\n}\n\nfunction mergeStats(all) {\n  if (all.length === 1) return all[0];\n  const result = {};\n  for (const key of Object.keys(all[0])) {\n    const first = all[0][key];\n    if (Array.isArray(first) || ArrayBuffer.isView(first)) {\n      const values = Array.from(first, (_, i) => all.reduce((sum, stats) => sum + stats[key][i], 0) / all.length);\n      result[key] = ArrayBuffer.isView(first) ? new Float32Array(values) : values;\n    } else if (typeof first === 'number') {\n      result[key] = all.reduce((sum, stats) => sum + stats[key], 0) / all.length;\n    } else result[key] = first;\n  }\n  return result;\n}\n\nself.onmessage = ({ data: job }) => {\n  const { id, type } = job;\n  const started = performance.now();\n  const progress = (value, label) => self.postMessage({ id, progress: value, label });\n  try {\n    if (type === 'analyze') {\n      const stats = mergeStats(job.images.map(image => analyzeReference(fromRGBA(image))));\n      const look = { stats, lut: bakeLUT(stats, 33) };\n      self.postMessage({ id, result: look, elapsed: performance.now() - started });\n    } else if (type === 'cube') {\n      const lut = bakeColorLUT(job.look, job.params, 33);\n      const text = exportCube(lut, job.name) + '\\n# Colors include exposure, strength, chroma, casts and tone.\\n# Grain and halation require the Looklab preset or rendered image.\\n';\n      self.postMessage({ id, result: text, elapsed: performance.now() - started });\n    } else if (type === 'render') {\n      const image = fromRGBA(job.image);\n      let rendered;\n      if (job.full) {\n        progress(10, '正在应用颜色与影调');\n        rendered = renderColor(image, job.look, job.params);\n        progress(42, '正在生成胶片颗粒');\n        const stats = job.look.stats;\n        rendered = renderGrain(rendered, {\n          sigma: stats.grainSigma, grainSize: stats.grainSize,\n          lumA: stats.lumA, lumB: stats.lumB, lumC: stats.lumC, seed: job.params.seed,\n        }, job.params.grain);\n        progress(65, '正在渲染高光光晕');\n        rendered = renderHalation(rendered, {\n          threshold: stats.halThreshold, radius: stats.halRadius,\n          intensity: stats.halIntensity, bias: stats.halBias,\n        }, job.params.halation);\n        progress(88, '正在准备图片');\n      } else rendered = renderAll(image, job.look, job.params);\n      const result = toRGBA(rendered);\n      self.postMessage({ id, result, elapsed: performance.now() - started }, [result.data.buffer]);\n    } else throw new Error('未知任务');\n  } catch (error) {\n    self.postMessage({ id, error: error.message || '图片处理失败' });\n  }\n};\n\nreturn {};\n})();\n})();";
+"use strict";
+(() => { const __modules = Object.create(null);
+__modules["presets.js"] = (() => {
+// Portable complete looks. These built-in looks are original artistic curves,
+// not trained models or measured simulations of named film stocks.
+const MAX_PRESET_LENGTH = 25_000_000;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const DEFAULT_PARAMS = Object.freeze({
+  color: 1, tone: 1, grain: 1, halation: 1, chroma: 1,
+  cast: 1, exposure: 0, seed: 1234,
+});
+const scalarRanges = {
+  blackPoint: [0, 1], whitePoint: [0, 1], grainSigma: [0, 0.1],
+  grainSize: [0.1, 20], lumA: [-20, 20], lumB: [-20, 20], lumC: [-20, 20],
+  halThreshold: [0, 1], halRadius: [0, 40], halIntensity: [0, 2],
+};
+const paramRanges = {
+  color: [0, 2], tone: [0, 2], grain: [0, 2], halation: [0, 2],
+  chroma: [0, 1], cast: [0, 1], exposure: [-2, 2], seed: [0, 4294967295],
+};
+
+function object(value, name) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${name} 格式无效`);
+  return value;
+}
+
+function number(value, range, name) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < range[0] || value > range[1]) {
+    throw new Error(`${name} 超出范围或不是有限数值`);
+  }
+  return value;
+}
+
+function vector(value, length, range, name, typed = false) {
+  if ((!Array.isArray(value) && !ArrayBuffer.isView(value)) || value.length !== length) {
+    throw new Error(`${name} 长度无效`);
+  }
+  const out = typed ? new Float32Array(length) : new Array(length);
+  for (let i = 0; i < length; i++) out[i] = number(value[i], range, name);
+  return out;
+}
+
+function validateLook(value) {
+  const look = object(value, '预设');
+  const source = object(look.stats, '参考统计');
+  if (source.size !== 256) throw new Error('参考统计尺寸无效');
+  const stats = { size: 256, cdf: vector(source.cdf, 1024, [0, 1], 'CDF', true) };
+  for (let c = 0; c < 4; c++) {
+    let previous = 0;
+    for (let i = 0; i < 256; i++) {
+      const current = stats.cdf[c * 256 + i];
+      if (current + 1e-7 < previous) throw new Error('CDF 必须单调递增');
+      previous = current;
+    }
+    if (Math.abs(previous - 1) > 1e-6) throw new Error('CDF 末值必须为 1');
+  }
+  for (const [key, range] of Object.entries(scalarRanges)) stats[key] = number(source[key], range, key);
+  if (stats.blackPoint > stats.whitePoint) throw new Error('黑白场顺序无效');
+  stats.shadowCast = vector(source.shadowCast, 3, [-1, 1], '暗部色偏');
+  stats.highlightCast = vector(source.highlightCast, 3, [-1, 1], '亮部色偏');
+  stats.mean = vector(source.mean, 3, [0, 1], '均值');
+  stats.std = vector(source.std, 3, [0, 1], '标准差');
+  stats.halBias = vector(source.halBias, 3, [-4, 4], '光晕颜色');
+  stats.roughness = source.roughness === undefined ? 1 : number(source.roughness, [0, 1], 'roughness');
+  const sourceLut = object(look.lut, 'LUT');
+  const size = number(sourceLut.size, [2, 65], 'LUT 尺寸');
+  if (!Number.isInteger(size)) throw new Error('LUT 尺寸必须为整数');
+  const lut = { size, data: vector(sourceLut.data, size ** 3 * 3, [0, 1], 'LUT', true) };
+  return { stats, lut };
+}
+
+function validateParams(value) {
+  const source = object(value, '调色参数');
+  const params = {};
+  for (const [key, range] of Object.entries(paramRanges)) {
+    params[key] = number(source[key] === undefined ? DEFAULT_PARAMS[key] : source[key], range, key);
+  }
+  if (!Number.isInteger(params.seed)) throw new Error('随机种子必须为整数');
+  return params;
+}
+
+function presetName(value) {
+  if (typeof value !== 'string' || !value.trim() || value.length > 120 || /[\x00-\x1f]/.test(value)) {
+    throw new Error('预设名称应为 1–120 个可见字符');
+  }
+  return value.trim();
+}
+
+/** Return a JSON file containing all required look data, never source images. */
+function createPreset(look, params = {}, name = '我的胶片风格', reachOnly = false) {
+  if (typeof reachOnly !== 'boolean') throw new Error('亮度模式格式无效');
+  const checked = validateLook(look);
+  const data = {
+    format: 'looklab', version: 1, name: presetName(name), reachOnly,
+    look: {
+      stats: { ...checked.stats, cdf: Array.from(checked.stats.cdf) },
+      lut: { size: checked.lut.size, data: Array.from(checked.lut.data) },
+    },
+    params: validateParams(params),
+  };
+  return JSON.stringify(data);
+}
+
+/** Validate untrusted preset files before allocating LUTs or rendering. */
+function parsePreset(text) {
+  if (typeof text !== 'string' || text.length > MAX_PRESET_LENGTH) throw new Error('预设文件过大或格式无效');
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('无法读取预设 JSON 文件'); }
+  object(data, '预设文件');
+  if (data.format !== 'looklab' || data.version !== 1) throw new Error('不支持的预设格式或版本');
+  if (typeof data.reachOnly !== 'boolean') throw new Error('亮度模式格式无效');
+  return {
+    name: presetName(data.name), reachOnly: data.reachOnly,
+    look: validateLook(data.look), params: validateParams(data.params),
+  };
+}
+
+const BUILTIN_PRESETS = Object.freeze([
+  Object.freeze({ id: 'warm', name: '暖日胶片', description: '柔暖高光 · 轻盈颗粒', color: '#bd8b57' }),
+  Object.freeze({ id: 'cinema', name: '青橙电影', description: '青色暗部 · 温暖亮部', color: '#477b7b' }),
+  Object.freeze({ id: 'fade', name: '褪色午后', description: '抬起黑场 · 柔和色彩', color: '#9d8e82' }),
+  Object.freeze({ id: 'mono', name: '银盐黑白', description: '经典反差 · 细腻银粒', color: '#8b8b8b' }),
+]);
+
+function createBuiltinLook(id) {
+  const metadata = BUILTIN_PRESETS.find((item) => item.id === id);
+  if (!metadata) throw new Error('未知内置风格');
+  const cdf = new Float32Array(1024);
+  for (let c = 0; c < 4; c++) for (let i = 0; i < 256; i++) cdf[c * 256 + i] = (i + 1) / 256;
+  const stats = {
+    size: 256, cdf, blackPoint: 0.02, whitePoint: 0.98,
+    shadowCast: [0, 0, 0], highlightCast: [0, 0, 0],
+    mean: [0.5, 0.5, 0.5], std: [0.28, 0.28, 0.28],
+    grainSigma: 0.013, grainSize: 1.35, lumA: -2, lumB: 1.5, lumC: 0.8,
+    halThreshold: 0.86, halRadius: 3, halIntensity: 0.16, halBias: [0.9, 0.35, 0.05], roughness: 1,
+  };
+  const params = { ...DEFAULT_PARAMS, color: 0.9, grain: 0.6, halation: 0.45 };
+  if (id === 'warm') {
+    stats.shadowCast = [0.005, 0.002, -0.007];
+    stats.highlightCast = [0.025, 0.006, -0.031];
+    stats.blackPoint = 0.045;
+  } else if (id === 'cinema') {
+    stats.shadowCast = [-0.032, 0.011, 0.021];
+    stats.highlightCast = [0.027, 0.004, -0.031];
+    stats.whitePoint = 0.96;
+    params.color = 1;
+  } else if (id === 'fade') {
+    stats.blackPoint = 0.1;
+    stats.whitePoint = 0.92;
+    stats.shadowCast = [0.018, -0.004, -0.014];
+    stats.highlightCast = [0.012, 0.002, -0.014];
+    params.grain = 0.8;
+  } else {
+    stats.blackPoint = 0.035;
+    stats.whitePoint = 0.99;
+    stats.grainSigma = 0.022;
+    stats.halIntensity = 0;
+    params.color = 1;
+    params.grain = 0.85;
+    params.halation = 0;
+  }
+  const size = 33;
+  const data = new Float32Array(size ** 3 * 3);
+  const contrast = (value, amount) => clamp(value + amount * (value - 0.5) * value * (1 - value));
+  for (let b = 0; b < size; b++) for (let g = 0; g < size; g++) for (let r = 0; r < size; r++) {
+    const i = ((b * size + g) * size + r) * 3;
+    const rgb = [r / 32, g / 32, b / 32];
+    const y = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    for (let c = 0; c < 3; c++) {
+      let v;
+      if (id === 'mono') v = contrast(y, 0.9);
+      else if (id === 'fade') v = contrast(y + (rgb[c] - y) * 0.78, -0.35);
+      else {
+        v = contrast(y + (rgb[c] - y) * (id === 'cinema' ? 0.9 : 0.94), id === 'cinema' ? 0.65 : 0.35);
+        if (id === 'warm') v += [0.015, 0.003, -0.012][c] * 4 * v * (1 - v);
+      }
+      data[i + c] = clamp(v);
+    }
+  }
+  return { name: metadata.name, reachOnly: false, look: { stats, lut: { size, data } }, params };
+}
+
+return {createPreset,parsePreset,BUILTIN_PRESETS,createBuiltinLook};
+})();
+__modules["demo.js"] = (() => {
+// An original procedural illustration: usable offline, no external image license or request.
+function createDemoCanvas(width = 1440, height = 960) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const sx = width / 1440, sy = height / 960;
+  ctx.scale(sx, sy);
+  const sky = ctx.createLinearGradient(0, 0, 0, 650);
+  sky.addColorStop(0, '#879faa');
+  sky.addColorStop(0.6, '#c8c6af');
+  sky.addColorStop(1, '#e8d2a9');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 1440, 960);
+  const sun = ctx.createRadialGradient(1060, 235, 4, 1060, 235, 160);
+  sun.addColorStop(0, '#fff6da');
+  sun.addColorStop(0.18, 'rgba(255,244,213,.9)');
+  sun.addColorStop(1, 'rgba(255,232,192,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(880, 60, 360, 350);
+  ctx.fillStyle = '#f9e6c4';
+  ctx.beginPath(); ctx.arc(1060, 235, 47, 0, Math.PI * 2); ctx.fill();
+  function hill(points, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(0, 960);
+    for (const [x, y] of points) ctx.lineTo(x, y);
+    ctx.lineTo(1440, 960); ctx.closePath(); ctx.fill();
+  }
+  hill([[0, 540], [180, 380], [410, 550], [650, 340], [870, 495], [1110, 390], [1440, 550]], '#79908c');
+  hill([[0, 665], [260, 480], [580, 660], [780, 515], [1110, 670], [1440, 490]], '#516f68');
+  const ground = ctx.createLinearGradient(0, 650, 0, 960);
+  ground.addColorStop(0, '#8c9465'); ground.addColorStop(1, '#a3a079');
+  ctx.fillStyle = ground; ctx.fillRect(0, 700, 1440, 260);
+  ctx.fillStyle = '#c2b295';
+  ctx.beginPath(); ctx.moveTo(780, 700); ctx.bezierCurveTo(760, 820, 480, 810, 430, 960);
+  ctx.lineTo(900, 960); ctx.bezierCurveTo(705, 820, 840, 790, 830, 700); ctx.fill();
+  // Quiet roadside architecture and windows give color, edge and highlight examples.
+  ctx.fillStyle = '#d4b18a'; ctx.fillRect(220, 390, 355, 345);
+  ctx.fillStyle = '#e3c6a1'; ctx.fillRect(575, 410, 100, 325);
+  ctx.fillStyle = '#77564a';
+  ctx.beginPath(); ctx.moveTo(190, 400); ctx.lineTo(395, 270); ctx.lineTo(600, 400); ctx.fill();
+  ctx.fillStyle = '#9d7160';
+  ctx.beginPath(); ctx.moveTo(395, 270); ctx.lineTo(493, 295); ctx.lineTo(700, 420); ctx.lineTo(600, 400); ctx.fill();
+  ctx.fillStyle = '#786b58'; ctx.fillRect(260, 468, 100, 120); ctx.fillRect(430, 468, 100, 120);
+  const glass = ctx.createLinearGradient(0, 470, 0, 585);
+  glass.addColorStop(0, '#b1c0b8'); glass.addColorStop(1, '#596e6a');
+  for (const x of [268, 438]) {
+    ctx.fillStyle = glass; ctx.fillRect(x, 476, 84, 104);
+    ctx.fillStyle = '#d8bf9b'; ctx.fillRect(x + 39, 476, 6, 104); ctx.fillRect(x, 524, 84, 6);
+  }
+  ctx.fillStyle = '#496863'; ctx.fillRect(367, 600, 66, 135);
+  ctx.fillStyle = '#d1b47e'; ctx.beginPath(); ctx.arc(420, 674, 3, 0, Math.PI * 2); ctx.fill();
+  let rng = 71;
+  const random = () => { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng / 4294967296; };
+  for (let i = 0; i < 420; i++) {
+    const x = random() * 1440, y = 730 + random() * 230;
+    if (x > 405 && x < 900 && y > 800) continue;
+    ctx.strokeStyle = ['#626e48', '#747f51', '#bdb387'][i % 3];
+    ctx.lineWidth = 1 + random() * 2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 2, y - 5 - random() * 12); ctx.stroke();
+  }
+  ctx.fillStyle = '#374f47';
+  for (const [x, y, r] of [[1180, 600, 85], [1260, 620, 76], [1130, 660, 70]]) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#675644'; ctx.fillRect(1190, 640, 15, 130);
+  return canvas;
+}
+
+return {createDemoCanvas};
+})();
+__modules["app.js"] = (() => {
+const { BUILTIN_PRESETS, createBuiltinLook, createPreset, parsePreset } = __modules["presets.js"];
+const { createDemoCanvas } = __modules["demo.js"];
+const $ = id => document.getElementById(id);
+const DEFAULTS = { color: 1, tone: 1, chroma: 0.65, cast: 0.65, grain: 0.4, halation: 0.4, exposure: 0, seed: 1234 };
+const state = {
+  look: null, params: { ...DEFAULTS }, reachOnly: false, name: '', builtin: '',
+  source: null, sourceName: 'looklab-demo', preview: null, rendered: null,
+  refs: [], refURLs: [], history: [], historyIndex: -1,
+  version: 0, sourceVersion: 0, referenceVersion: 0, previewTimer: null,
+  exporting: false, downloadURL: null, ready: false,
+};
+
+class WorkerClient {
+  constructor() { this.worker = null; this.pending = new Map(); this.serial = 0; }
+  start() {
+    if (this.worker) return;
+    let url;
+    if (window.__LOOKLAB_WORKER_SOURCE__) {
+      url = URL.createObjectURL(new Blob([window.__LOOKLAB_WORKER_SOURCE__], { type: 'text/javascript' }));
+      this.worker = new Worker(url);
+      URL.revokeObjectURL(url);
+    } else this.worker = new Worker(new URL('./worker.js', document.baseURI), { type: 'module' });
+    this.worker.onmessage = ({ data }) => {
+      const pending = this.pending.get(data.id);
+      if (!pending) return;
+      if ('progress' in data) { pending.progress?.(data.progress, data.label); return; }
+      this.pending.delete(data.id);
+      if (data.error) pending.reject(new Error(data.error));
+      else pending.resolve(data);
+    };
+    this.worker.onerror = () => {
+      for (const pending of this.pending.values()) pending.reject(new Error('处理引擎加载失败，请刷新后重试。'));
+      this.pending.clear();
+      this.worker?.terminate(); this.worker = null;
+    };
+  }
+  run(type, payload, transfer = [], progress) {
+    try { this.start(); } catch (error) { return Promise.reject(error); }
+    const id = ++this.serial;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject, progress });
+      this.worker.postMessage({ id, type, ...payload }, transfer);
+    });
+  }
+  cancel() {
+    this.worker?.terminate(); this.worker = null;
+    for (const pending of this.pending.values()) pending.reject(new DOMException('已取消', 'AbortError'));
+    this.pending.clear();
+  }
+}
+const previewWorker = new WorkerClient();
+const analysisWorker = new WorkerClient();
+const exportWorker = new WorkerClient();
+
+function status(message, error = false) {
+  $('status-text').textContent = message;
+  $('status-text').classList.toggle('is-error', error);
+}
+function handleError(error) { if (error.name !== 'AbortError') status(error.message || '操作失败，请重试。', true); }
+function filename(name) { return (name || 'looklab').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').slice(0, 80); }
+function effectiveParams() {
+  return { ...state.params, ...(state.reachOnly ? { chroma: 0, cast: 0 } : {}) };
+}
+function busy(value) {
+  $('busy-indicator').hidden = !value;
+  $('preview-stage').setAttribute('aria-busy', String(value));
+}
+function syncUI() {
+  for (const key of Object.keys(DEFAULTS)) {
+    const input = $(`param-${key}`), output = $(`value-${key}`);
+    if (input) input.value = state.params[key];
+    if (output) output.textContent = Number(state.params[key]).toFixed(2);
+  }
+  $('reach-only').checked = state.reachOnly;
+  $('preset-name').value = state.name;
+  $('undo-btn').disabled = state.historyIndex <= 0;
+  $('redo-btn').disabled = state.historyIndex >= state.history.length - 1;
+  for (const button of $('builtin-presets').querySelectorAll('button')) {
+    const active = button.dataset.id === state.builtin;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  for (const id of ['export-image-btn', 'export-cube-btn', 'save-preset-btn']) $(id).disabled = !state.look || state.exporting;
+  $('clear-target-btn').hidden = state.sourceName === 'looklab-demo';
+  const stats = state.look?.stats;
+  if (stats) {
+    $('diag-content').textContent = `黑场 ${Math.round(stats.blackPoint * 100)}% · 白场 ${Math.round(stats.whitePoint * 100)}% · 颗粒估计 ${stats.grainSigma.toFixed(4)} · 光晕半径 ${stats.halRadius.toFixed(1)}`;
+  }
+}
+function snapshot() {
+  return { look: state.look, params: { ...state.params }, reachOnly: state.reachOnly, name: state.name, builtin: state.builtin, refSummary: $('ref-summary').textContent };
+}
+function recordHistory() {
+  if (!state.look) return;
+  const item = snapshot(), previous = state.history[state.historyIndex];
+  if (previous && previous.look === item.look && previous.reachOnly === item.reachOnly && previous.name === item.name && JSON.stringify(previous.params) === JSON.stringify(item.params)) return;
+  state.history.splice(state.historyIndex + 1);
+  state.history.push(item);
+  if (state.history.length > 24) state.history.shift();
+  state.historyIndex = state.history.length - 1;
+  syncUI();
+}
+function restoreHistory(direction) {
+  const index = state.historyIndex + direction;
+  if (index < 0 || index >= state.history.length) return;
+  state.historyIndex = index;
+  const item = state.history[index];
+  state.look = item.look; state.params = { ...item.params }; state.reachOnly = item.reachOnly;
+  state.name = item.name; state.builtin = item.builtin;
+  $('ref-summary').textContent = item.refSummary;
+  clearThumbnails();
+  syncUI(); schedulePreview();
+}
+
+function sourceCanvas(source, maxSide) {
+  const width = source.naturalWidth || source.width, height = source.naturalHeight || source.height;
+  const ratio = Math.min(1, maxSide / Math.max(width, height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * ratio)); canvas.height = Math.max(1, Math.round(height * ratio));
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  // Transparent PNGs use an explicit white matte, matching preview and export.
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+function pixels(canvas) { return canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height); }
+function workerImage(data) { return { width: data.width, height: data.height, data: new Uint8ClampedArray(data.data) }; }
+async function decode(file) {
+  if (!file || file.size > 40 * 1024 * 1024) throw new Error('请选择 40 MB 以内的图片。');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) throw new Error('支持 JPG、PNG 和 WebP；HEIC 请先转为 JPG。');
+  let source;
+  if (typeof createImageBitmap === 'function') {
+    try { source = await createImageBitmap(file); } catch { /* Safari falls back to Image. */ }
+  }
+  if (!source) {
+    const url = URL.createObjectURL(file);
+    try {
+      source = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img); img.onerror = () => reject(new Error('图片无法读取，请换一张试试。')); img.src = url;
+      });
+    } finally { URL.revokeObjectURL(url); }
+  }
+  const width = source.naturalWidth || source.width, height = source.naturalHeight || source.height;
+  if (width * height > 80e6) { source.close?.(); throw new Error('图片超过 8000 万像素，请先缩小后再导入。'); }
+  return source;
+}
+function setSource(source, name) {
+  if (state.source !== source) state.source?.close?.();
+  state.source = source; state.sourceName = name;
+  const side = matchMedia('(max-width: 700px)').matches ? 960 : 1440;
+  state.preview = sourceCanvas(source, side);
+  state.rendered = null;
+  $('preview-stage').style.aspectRatio = `${state.preview.width} / ${state.preview.height}`;
+  $('preview-empty').hidden = true;
+  $('resolution-label').textContent = `${state.preview.width} × ${state.preview.height} · ${name === 'looklab-demo' ? '内置示例' : name}`;
+  syncUI(); drawPreview(); schedulePreview();
+}
+async function loadTarget(file) {
+  if (!file) return;
+  const version = ++state.sourceVersion;
+  status('正在读取照片…');
+  try {
+    const source = await decode(file);
+    if (version !== state.sourceVersion) { source.close?.(); return; }
+    setSource(source, file.name.replace(/\.[^.]+$/, ''));
+    status('照片已载入，调整参数查看效果。');
+  } catch (error) { handleError(error); }
+}
+function clearThumbnails() {
+  state.refURLs.forEach(url => URL.revokeObjectURL(url)); state.refURLs = [];
+  $('ref-thumbnails').replaceChildren();
+}
+async function loadReferences(files) {
+  if (!files.length) return;
+  if (files.length > 5) { status('一次最多选择 5 张参考图。', true); return; }
+  const version = ++state.referenceVersion;
+  analysisWorker.cancel();
+  status(`正在分析 ${files.length} 张参考图…`);
+  try {
+    const images = [];
+    for (const file of files) {
+      const source = await decode(file);
+      try { images.push(workerImage(pixels(sourceCanvas(source, 720)))); } finally { source.close?.(); }
+    }
+    if (version !== state.referenceVersion) return;
+    const { result } = await analysisWorker.run('analyze', { images }, images.map(image => image.data.buffer));
+    if (version !== state.referenceVersion) return;
+    state.look = result; state.params = { ...DEFAULTS }; state.reachOnly = false; state.builtin = '';
+    state.name = files.length > 1 ? `${files.length} 张参考的联合风格` : files[0].name.replace(/\.[^.]+$/, '').slice(0, 64);
+    state.refs = files;
+    clearThumbnails();
+    for (const file of files) {
+      const url = URL.createObjectURL(file); state.refURLs.push(url);
+      const image = new Image(); image.src = url; image.alt = file.name; image.title = file.name;
+      $('ref-thumbnails').append(image);
+    }
+    $('ref-summary').textContent = files.length > 1 ? `已联合 ${files.length} 张参考图；建议选择相近风格、不同内容的照片。` : '已提取参考图风格。降低“参考色彩”或“暗部与亮部染色”可减轻偏色。';
+    recordHistory(); syncUI(); schedulePreview();
+    status('参考风格已就绪；照片内容可能影响提取结果，可继续微调。');
+  } catch (error) { handleError(error); }
+}
+
+function drawPreview() {
+  if (!state.preview) return;
+  const canvas = $('preview-canvas'), width = state.preview.width, height = state.preview.height;
+  if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(state.preview, 0, 0);
+  const split = width * Number($('compare-slider').value) / 100;
+  if (state.rendered) {
+    ctx.save(); ctx.beginPath(); ctx.rect(split, 0, width - split, height); ctx.clip();
+    ctx.drawImage(state.rendered, 0, 0); ctx.restore();
+  }
+  $('preview-stage').style.setProperty('--split', `${$('compare-slider').value}%`);
+}
+function schedulePreview() {
+  clearTimeout(state.previewTimer);
+  state.version++;
+  previewWorker.cancel();
+  if (!state.preview || !state.look) return;
+  busy(true);
+  state.previewTimer = setTimeout(renderPreview, 140);
+}
+async function renderPreview() {
+  const version = state.version;
+  const image = workerImage(pixels(state.preview));
+  try {
+    const { result, elapsed } = await previewWorker.run('render', { image, look: state.look, params: effectiveParams() }, [image.data.buffer]);
+    if (version !== state.version) return;
+    const output = document.createElement('canvas'); output.width = result.width; output.height = result.height;
+    output.getContext('2d').putImageData(new ImageData(result.data, result.width, result.height), 0, 0);
+    state.rendered = output;
+    $('render-time').textContent = `${Math.round(elapsed)} ms`;
+    drawPreview();
+    if (!state.ready) { state.ready = true; document.documentElement.dataset.ready = 'true'; }
+  } catch (error) { handleError(error); }
+  finally { if (version === state.version) busy(false); }
+}
+
+function selectBuiltin(id, remember = true) {
+  ++state.referenceVersion; analysisWorker.cancel();
+  const preset = createBuiltinLook(id);
+  state.look = preset.look; state.params = { ...DEFAULTS, ...preset.params }; state.reachOnly = false;
+  state.name = preset.name; state.builtin = id;
+  clearThumbnails();
+  $('ref-summary').textContent = '正在使用内置风格，也可以上传自己的参考图替换。';
+  if (remember) recordHistory();
+  syncUI(); schedulePreview();
+  status(`已应用「${state.name}」。所有照片都在此设备上处理。`);
+}
+
+function download(blob, name, keepLink = false) {
+  const url = URL.createObjectURL(blob), link = document.createElement('a');
+  link.href = url; link.download = name; document.body.append(link); link.click(); link.remove();
+  if (keepLink) {
+    if (state.downloadURL) URL.revokeObjectURL(state.downloadURL);
+    state.downloadURL = url;
+    let result = $('download-result');
+    if (!result) { result = document.createElement('a'); result.id = 'download-result'; result.className = 'button button-outline'; $('export-panel').append(result); }
+    result.href = url; result.download = name; result.textContent = '再次保存图片'; result.hidden = false;
+  } else setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function setExport(value, label) { $('export-progress').value = value; $('export-status').textContent = label; }
+async function exportImage() {
+  if (state.exporting || !state.look) return;
+  state.exporting = true; syncUI();
+  previewWorker.cancel(); clearTimeout(state.previewTimer); state.version++; busy(false);
+  $('export-panel').hidden = false; $('cancel-export-btn').hidden = false;
+  if ($('download-result')) $('download-result').hidden = true;
+  setExport(2, '正在准备导出');
+  // Capture the style before awaiting; edits during export affect only the next image.
+  const look = state.look, params = effectiveParams(), name = state.sourceName;
+  try {
+    const full = sourceCanvas(state.source, Number($('export-size').value));
+    const image = workerImage(pixels(full));
+    const { result } = await exportWorker.run('render', { image, look, params, full: true }, [image.data.buffer], setExport);
+    if (!state.exporting) return;
+    setExport(94, '正在保存图片');
+    const canvas = document.createElement('canvas'); canvas.width = result.width; canvas.height = result.height;
+    canvas.getContext('2d').putImageData(new ImageData(result.data, result.width, result.height), 0, 0);
+    const format = $('export-format').value;
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, format, 0.95));
+    if (!state.exporting) return;
+    if (!blob) throw new Error('图片编码失败，请尝试较小的导出尺寸。');
+    download(blob, `${filename(name)}_looklab.${blob.type === 'image/png' ? 'png' : 'jpg'}`, true);
+    setExport(100, `已完成 ${result.width} × ${result.height}。若手机打开图片预览，可长按保存。`);
+    status('图片已导出，包含当前颜色、影调、颗粒与光晕。');
+  } catch (error) {
+    if (error.name === 'AbortError') setExport(0, '导出已取消，可调整后重试。');
+    else { setExport(0, '导出失败，请选择较小尺寸后重试。'); handleError(error); }
+  } finally { state.exporting = false; $('cancel-export-btn').hidden = true; syncUI(); schedulePreview(); }
+}
+async function exportCube() {
+  if (state.exporting || !state.look) return;
+  state.exporting = true; syncUI(); status('正在烘焙当前颜色调整…');
+  try {
+    const { result } = await exportWorker.run('cube', { look: state.look, params: effectiveParams(), name: state.name });
+    download(new Blob([result], { type: 'text/plain' }), `${filename(state.name)}.cube`);
+    status('已导出 33³ LUT，包含当前颜色调整；颗粒和光晕请保存完整预设。');
+  } catch (error) { handleError(error); }
+  finally { state.exporting = false; syncUI(); }
+}
+function savePreset() {
+  if (!state.look) return;
+  const preset = createPreset(state.look, state.params, state.name, state.reachOnly);
+  const text = typeof preset === 'string' ? preset : JSON.stringify(preset);
+  download(new Blob([text], { type: 'application/json' }), `${filename(state.name)}.looklab.json`);
+  try { localStorage.setItem('looklab.lastPreset', text); } catch { /* Private mode / quota. */ }
+  status('完整预设已保存，可在其他手机或电脑导入使用。预设不包含照片。');
+}
+async function loadPreset(file) {
+  if (!file) return;
+  try {
+    if (file.size > 8 * 1024 * 1024) throw new Error('预设文件过大，请选择 Looklab 导出的 JSON。');
+    const result = parsePreset(await file.text());
+    ++state.referenceVersion; analysisWorker.cancel();
+    state.look = result.look; state.params = { ...DEFAULTS, ...result.params }; state.reachOnly = result.reachOnly;
+    state.name = result.name; state.builtin = '';
+    clearThumbnails(); $('ref-summary').textContent = `已载入完整预设「${result.name}」。`;
+    recordHistory(); syncUI(); schedulePreview(); status('预设已恢复，颜色和胶片效果参数均已载入。');
+  } catch (error) { handleError(error); }
+}
+
+function bind() {
+  for (const input of document.querySelectorAll('[data-param]')) {
+    input.addEventListener('input', () => {
+      const key = input.dataset.param; state.params[key] = Number(input.value);
+      $(`value-${key}`).textContent = Number(input.value).toFixed(2);
+      schedulePreview();
+    });
+    input.addEventListener('change', recordHistory);
+  }
+  $('reach-only').addEventListener('change', () => { state.reachOnly = $('reach-only').checked; recordHistory(); schedulePreview(); });
+  $('preset-name').addEventListener('change', () => { state.name = $('preset-name').value.trim().slice(0, 64) || '我的胶片风格'; recordHistory(); });
+  $('target-input').addEventListener('change', event => { loadTarget(event.target.files[0]); event.target.value = ''; });
+  $('ref-input').addEventListener('change', event => { loadReferences([...event.target.files]); event.target.value = ''; });
+  $('preset-input').addEventListener('change', event => { loadPreset(event.target.files[0]); event.target.value = ''; });
+  $('compare-slider').addEventListener('input', drawPreview);
+  const stage = $('preview-stage');
+  let dragging = false;
+  function moveSplit(event) {
+    const bounds = $('preview-canvas').getBoundingClientRect();
+    $('compare-slider').value = Math.max(0, Math.min(100, (event.clientX - bounds.left) * 100 / bounds.width)); drawPreview();
+  }
+  stage.addEventListener('pointerdown', event => { if (event.target.closest('button')) return; dragging = true; stage.setPointerCapture(event.pointerId); moveSplit(event); });
+  stage.addEventListener('pointermove', event => { if (dragging) moveSplit(event); });
+  stage.addEventListener('pointerup', () => { dragging = false; });
+  stage.addEventListener('pointercancel', () => { dragging = false; });
+  $('undo-btn').addEventListener('click', () => restoreHistory(-1));
+  $('redo-btn').addEventListener('click', () => restoreHistory(1));
+  $('reset-btn').addEventListener('click', () => {
+    if (state.builtin) state.params = { ...DEFAULTS, ...createBuiltinLook(state.builtin).params };
+    else state.params = { ...DEFAULTS };
+    state.reachOnly = false; recordHistory(); syncUI(); schedulePreview(); status('参数已恢复默认。');
+  });
+  const demo = () => { ++state.sourceVersion; setSource(createDemoCanvas(), 'looklab-demo'); status('已载入内置示例，可以立即调色或换成自己的照片。'); };
+  $('demo-btn').addEventListener('click', demo); $('clear-target-btn').addEventListener('click', demo);
+  $('export-image-btn').addEventListener('click', exportImage);
+  $('export-cube-btn').addEventListener('click', exportCube);
+  $('save-preset-btn').addEventListener('click', () => { try { savePreset(); } catch (error) { handleError(error); } });
+  $('cancel-export-btn').addEventListener('click', () => { state.exporting = false; exportWorker.cancel(); });
+  if ($('load-preset-btn')?.tagName === 'BUTTON') $('load-preset-btn').addEventListener('click', () => $('preset-input').click());
+  if ($('upload-target-btn')?.tagName === 'BUTTON') $('upload-target-btn').addEventListener('click', () => $('target-input').click());
+  for (const [id, callback] of [['preview-stage', files => loadTarget(files[0])], ['ref-thumbnails', loadReferences]]) {
+    const element = $(id);
+    element.addEventListener('dragover', event => { event.preventDefault(); element.classList.add('is-dragging'); });
+    element.addEventListener('dragleave', () => element.classList.remove('is-dragging'));
+    element.addEventListener('drop', event => { event.preventDefault(); element.classList.remove('is-dragging'); callback([...event.dataTransfer.files]); });
+  }
+  document.addEventListener('keydown', event => {
+    if (event.target.matches('input,textarea,select') || !(event.ctrlKey || event.metaKey)) return;
+    if (event.key.toLowerCase() === 'z') { event.preventDefault(); restoreHistory(event.shiftKey ? 1 : -1); }
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !state.rendered) schedulePreview(); });
+}
+
+async function init() {
+  bind();
+  for (const preset of BUILTIN_PRESETS) {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'preset-card'; button.dataset.id = preset.id;
+    const swatch = document.createElement('span'); swatch.className = 'preset-swatch';
+    swatch.style.background = preset.gradient || ['linear-gradient(135deg,#59685a,#d8b88d)', 'linear-gradient(135deg,#5f7d85,#d0b697)', 'linear-gradient(135deg,#34393d,#d2cec3)', 'linear-gradient(135deg,#754c48,#ddb88c)'][$('builtin-presets').children.length % 4];
+    const title = document.createElement('strong'); title.textContent = preset.name;
+    const description = document.createElement('small'); description.textContent = preset.description || preset.subtitle || '胶片色彩与柔和影调';
+    button.append(swatch, title, description); button.addEventListener('click', () => selectBuiltin(preset.id));
+    $('builtin-presets').append(button);
+  }
+  setSource(createDemoCanvas(), 'looklab-demo');
+  selectBuiltin(BUILTIN_PRESETS[0].id);
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  let installEvent;
+  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installEvent = event; $('install-btn').hidden = false; });
+  $('install-btn').addEventListener('click', async () => {
+    if (!installEvent) return;
+    await installEvent.prompt(); installEvent = null; $('install-btn').hidden = true;
+  });
+}
+init().catch(error => { status(`启动失败：${error.message}。请刷新重试。`, true); busy(false); });
+
+return {};
+})();
+})();</script>
+</body>
+</html>
