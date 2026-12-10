@@ -1,0 +1,12 @@
+{
+  "name": "looklab · 胶片色调实验室",
+  "short_name": "looklab",
+  "description": "参考照片调色，保存你的胶片风格。照片仅在本机处理。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#151917",
+  "theme_color": "#151917",
+  "icons": [{"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
